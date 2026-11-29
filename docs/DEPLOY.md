@@ -131,13 +131,17 @@ Supabase 주소·공개 키, 카카오 네이티브 앱 키는 코드에 적지 
 
 ```powershell
 fvm flutter test screenshots/store_screenshots_test.dart --update-goldens
+fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 — App Store가 알파 있는 스크린샷을 거부
 ```
+
+새로 만든 뒤에는 `C:Usersdnjsdworkspace_sharedprojectsmaeum_bookstore`에도 복사해 보관한다.
 
 | 폴더 | 크기 | 올리는 곳 |
 | --- | --- | --- |
-| `ios_iphone_6.9` | 1320 × 2868 | App Store Connect › 앱 › iOS 앱 › 미리보기 및 스크린샷 › **iPhone 6.9"** (필수) |
-| `ios_iphone_6.5` | 1284 × 2778 | 같은 곳 › iPhone 6.5" (6.9"가 있으면 선택) |
-| `ios_ipad_13` | 2064 × 2752 | 같은 곳 › **iPad 13"** (iPad 지원 앱이라 필수) |
+| `ios_iphone_6.3` | 1206 × 2622 | App Store Connect › 앱 › iOS 앱 › 앱 미리보기 및 스크린샷 › **Dynamic Island 지원 iPhone (중형 디스플레이)** (필수) |
+| `ios_iphone_6.9` | 1320 × 2868 | 같은 곳 › 미디어 관리에서 모든 크기 보기 › 대형 디스플레이 (선택) |
+| `ios_iphone_6.5` | 1284 × 2778 | 같은 곳 › 미디어 관리 › 6.5" (선택) |
+| `ios_ipad_13` | 2064 × 2752 | 같은 곳 › **iPad 33.0cm 디스플레이** (iPad 지원 앱이라 필수) |
 | `android_phone` | 1080 × 1920 | Play Console › 기본 스토어 등록정보 › 휴대전화 스크린샷 (2~8장) |
 | `android_feature_graphic.png` | 1024 × 500 | Play Console › 그래픽 이미지 (필수) |
 
