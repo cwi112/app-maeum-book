@@ -366,6 +366,133 @@ void main() {
     await expectLater(find.byKey(key), matchesGoldenFile('../store_assets/android_feature_graphic.png'));
     tester.view.reset();
   });
+
+  // App Store 헤더 · 검색 결과 이미지 (iOS 27~, 선택). 규격 · 안전 영역은 Apple "Creative assets specifications"
+  for (final art in _appStoreArts) {
+    testWidgets(art.file, (tester) async {
+      tester.view.physicalSize = art.size;
+      tester.view.devicePixelRatio = 1;
+      final icon = File('assets/icon/app_icon.png').readAsBytesSync();
+      final key = GlobalKey();
+      await tester.pumpWidget(_AppStoreArt(key: key, spec: art, icon: icon));
+      await tester.runAsync(() => precacheImage(MemoryImage(icon), tester.element(find.byKey(key))));
+      await tester.pumpAndSettle();
+      await expectLater(find.byKey(key), matchesGoldenFile('../store_assets/${art.file}.png'));
+      tester.view.reset();
+    });
+  }
+}
+
+/// App Store 헤더 · 검색 결과 이미지 규격. 핵심 그림(아이콘 · 글씨)은 안전 영역 안에만 둔다. (기기마다 바깥은 잘림)
+class _ArtSpec {
+  const _ArtSpec(this.file, this.size, this.safe);
+
+  final String file;
+  final Size size;
+  final Rect safe;
+}
+
+const _appStoreArts = [
+  // 상품 페이지 헤더 21:9, 안전 영역 1646 x 661 @ (1097, 493)
+  _ArtSpec('ios_header', Size(3840, 1646), Rect.fromLTWH(1097, 493, 1646, 661)),
+  // 검색 결과 3:2 (최대 크기), 안전 영역 2168 x 1030 @ (836, 765)
+  _ArtSpec('ios_search_result', Size(3840, 2560), Rect.fromLTWH(836, 765, 2168, 1030)),
+];
+
+/// App Store 헤더 · 검색 결과 이미지: 테라코타 배경 + 가장자리 장식 원 + 안전 영역 가운데 아이콘 · 이름 · 한 줄 소개
+class _AppStoreArt extends StatelessWidget {
+  const _AppStoreArt({super.key, required this.spec, required this.icon});
+
+  final _ArtSpec spec;
+  final Uint8List icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = spec.size.width;
+    final h = spec.size.height;
+    // 헤더 안전 영역 높이(661)를 기준으로 글씨 · 아이콘 크기를 맞춘다.
+    final s = spec.safe.height / 661;
+    Widget circle(double size, Color color) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+    );
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: ClipRect(
+        child: Container(
+          width: w,
+          height: h,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.primary, Color.lerp(AppColors.primary, const Color(0xFF401E0E), 0.25)!],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // 바깥(잘려도 되는 곳) 장식
+              Positioned(left: -h * 0.35, top: -h * 0.45, child: circle(h * 1.1, const Color(0x12FFFFFF))),
+              Positioned(right: -h * 0.3, bottom: -h * 0.55, child: circle(h * 1.2, const Color(0x10FFFFFF))),
+              Positioned(right: w * 0.1, top: h * 0.08, child: circle(h * 0.12, const Color(0x1AFFFFFF))),
+              Positioned(left: w * 0.12, bottom: h * 0.1, child: circle(h * 0.07, const Color(0x1AFFFFFF))),
+              // 안전 영역: 아이콘 + 이름 · 소개
+              Positioned.fromRect(
+                rect: spec.safe,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(96 * s),
+                        boxShadow: [
+                          BoxShadow(color: const Color(0x50401E0E), blurRadius: 80 * s, offset: Offset(0, 32 * s)),
+                        ],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(96 * s),
+                        child: Image.memory(icon, width: 420 * s, height: 420 * s),
+                      ),
+                    ),
+                    SizedBox(width: 88 * s),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '마음장부',
+                          style: TextStyle(
+                            fontFamily: 'Pretendard',
+                            fontWeight: FontWeight.w700,
+                            fontSize: 168 * s,
+                            letterSpacing: -4 * s,
+                            height: 1.1,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 24 * s),
+                        Text(
+                          '주고받은 마음, 잊지 않게',
+                          style: TextStyle(
+                            fontFamily: 'Pretendard',
+                            fontWeight: FontWeight.w600,
+                            fontSize: 68 * s,
+                            letterSpacing: -1 * s,
+                            color: const Color(0xF2FFFFFF),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// 스크린샷 한 장: 배경 + 꼬리표 · 제목 · 설명 + 아래로 살짝 잘려 나가는 기기 화면

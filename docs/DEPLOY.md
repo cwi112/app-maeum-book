@@ -143,6 +143,8 @@ fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 
 | `ios_iphone_6.5` | 1284 × 2778 | 같은 곳 › 미디어 관리 › 6.5" (선택) |
 | `ios_ipad_13` | 2064 × 2752 | 같은 곳 › **iPad 33.0cm 디스플레이** (iPad 지원 앱이라 필수) |
 | `android_phone` | 1080 × 1920 | Play Console › 기본 스토어 등록정보 › 휴대전화 스크린샷 (2~8장) |
+| `ios_header.png` | 3840 × 1646 | App Store Connect › 앱 버전 › **헤더** (iOS 27~, 선택) |
+| `ios_search_result.png` | 3840 × 2560 | 같은 곳 › **검색 결과** (iOS 27~, 선택) |
 | `android_feature_graphic.png` | 1024 × 500 | Play Console › 그래픽 이미지 (필수) |
 
 - 소개 문구 · 순서는 `screenshots/store_screenshots_test.dart`의 `_shots`에서 바꾼다.
