@@ -24,8 +24,10 @@ abstract final class AppEnv {
       if (kakaoNativeAppKey.isEmpty) 'KAKAO_NATIVE_APP_KEY',
     ];
     if (missing.isNotEmpty) {
-      throw StateError('환경 값이 없습니다: ${missing.join(', ')}\n'
-          '.env 파일을 확인하고 --dart-define-from-file=.env 옵션으로 실행하세요. (.env.example 참고)');
+      throw StateError(
+        '환경 값이 없습니다: ${missing.join(', ')}\n'
+        '.env 파일을 확인하고 --dart-define-from-file=.env 옵션으로 실행하세요. (.env.example 참고)',
+      );
     }
   }
 }

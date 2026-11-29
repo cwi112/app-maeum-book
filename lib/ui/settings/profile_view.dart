@@ -95,7 +95,8 @@ class ProfileView extends ConsumerWidget {
                     subtitle: Text('${user.providerLabel} 계정으로 가입'),
                   ),
                 ),
-                const AppText.caption('로그인 방법').paddingOnly(left: AppSpacing.xs, top: AppSpacing.lg, bottom: AppSpacing.sm),
+                const AppText.caption('로그인 방법')
+                    .paddingOnly(left: AppSpacing.xs, top: AppSpacing.lg, bottom: AppSpacing.sm),
                 // 연결해 두면 카카오 · Apple 어느 쪽으로 로그인해도 같은 계정
                 Card(
                   child: Column(
