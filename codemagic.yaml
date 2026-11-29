@@ -16,12 +16,16 @@
 #   - iOS 서명: Code signing identities에 App Store 인증서 · 프로파일 (docs/DEPLOY.md)
 #   - Android 서명: Code signing identities → Android keystores에 업로드 키, 이름 maeum_book_upload
 #   - Google Play: Environment variables → 그룹 google_play 에 GCLOUD_SERVICE_ACCOUNT_CREDENTIALS (서비스 계정 JSON)
+#   - 앱 연결 값: Environment variables → 그룹 app_env 에 SUPABASE_URL · SUPABASE_PUBLISHABLE_KEY · KAKAO_NATIVE_APP_KEY (.env.example)
 
 definitions:
   ios_environment: &ios_environment
     ios_signing:
       distribution_type: app_store
       bundle_identifier: com.maeumbook.maeumBook
+    # 앱 연결 값(.env를 만들 재료): SUPABASE_URL · SUPABASE_PUBLISHABLE_KEY · KAKAO_NATIVE_APP_KEY
+    groups:
+      - app_env
     # (선택) 빌드 번호를 App Store Connect 최신 번호 + 1로 맞추려면 아래 두 줄의 #을 지우고 Apple ID 숫자를 넣는다.
     #   App Store Connect → 앱 → 앱 정보 → "Apple ID". 없으면 빌드 번호는 pubspec 값을 쓴다.
     #   ⚠️ 값을 빈칸("")으로 두면 Codemagic이 설정 파일 전체를 거부한다. (1.2.2 빌드 실패 원인)
@@ -34,6 +38,9 @@ definitions:
   ios_build_scripts: &ios_build_scripts
     - name: 패키지 설치
       script: flutter pub get
+    - name: 환경 값(.env) 만들기
+      # 그룹 app_env의 값으로 .env와 ios/Flutter/Env.xcconfig(카카오 로그인 scheme용)를 만든다.
+      script: bash scripts/ci/write_env.sh
     - name: 테스트
       script: flutter test
     - name: Xcode 프로젝트에 서명 프로파일 적용
@@ -49,6 +56,7 @@ definitions:
       script: |
         flutter build ipa --release \
           --build-number=$BUILD_NUMBER \
+          --dart-define-from-file=.env \
           --export-options-plist=/Users/builder/export_options.plist
     - name: 아이폰 오류 기호 파일 올리기 (파이어베이스 Crashlytics)
       # 기호 파일(dSYM): 앱이 멈췄을 때의 위치(암호 같은 주소)를 "어느 파일 몇째 줄"로 풀어 주는 파일.
@@ -168,6 +176,7 @@ workflows:
         - maeum_book_upload
       groups:
         - google_play
+        - app_env
       vars:
         PACKAGE_NAME: com.maeumbook.maeum_book
       flutter: stable
@@ -175,6 +184,8 @@ workflows:
     scripts:
       - name: 패키지 설치
         script: flutter pub get
+      - name: 환경 값(.env) 만들기
+        script: bash scripts/ci/write_env.sh
       - name: 테스트
         script: flutter test
       - name: 빌드 번호 정하기
@@ -183,7 +194,7 @@ workflows:
           echo "빌드 번호: $BUILD_NUMBER"
           echo "BUILD_NUMBER=$BUILD_NUMBER" >> $CM_ENV
       - name: AAB 빌드 (서명)
-        script: flutter build appbundle --release --build-number=$BUILD_NUMBER
+        script: flutter build appbundle --release --build-number=$BUILD_NUMBER --dart-define-from-file=.env
 
     artifacts:
       - build/app/outputs/bundle/release/*.aab

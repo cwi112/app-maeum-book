@@ -36,7 +36,7 @@
 			<dict>
 				<key>CFBundleURLSchemes</key>
 				<array>
-					<string>kakaoc69743d6fa0bbd629e9ce037cd23a5ea</string>
+					<string>kakao$(KAKAO_NATIVE_APP_KEY)</string>
 				</array>
 			</dict>
 		</array>

@@ -27,7 +27,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- 카카오 로그인: 카카오톡/카카오계정 로그인을 마치고 앱으로 돌아올 때 받는 화면. scheme = kakao{네이티브 앱 키} (AppEnv와 같아야 함) -->
+        <!-- 카카오 로그인: 카카오톡/카카오계정 로그인을 마치고 앱으로 돌아올 때 받는 화면. scheme = kakao{네이티브 앱 키} (.env의 KAKAO_NATIVE_APP_KEY가 build.gradle.kts에서 들어감) -->
         <activity
             android:name="com.kakao.sdk.flutter.auth.AuthCodeHandlerActivity"
             android:exported="true">
@@ -35,7 +35,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="kakaoc69743d6fa0bbd629e9ce037cd23a5ea" android:host="oauth"/>
+                <data android:scheme="kakao${kakaoNativeAppKey}" android:host="oauth"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

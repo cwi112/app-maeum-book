@@ -49,3 +49,9 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# 환경 값(.env): 로컬·CI에서만 만들고 절대 올리지 않는다. 형식은 .env.example
+.env
+.env.*
+!.env.example
+# .env에서 만들어지는 iOS 설정 (scripts/ci/write_env.sh)
+/ios/Flutter/Env.xcconfig
