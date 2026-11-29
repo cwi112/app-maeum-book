@@ -1,10 +1,22 @@
 [
   {
     "language": "ko",
-    "text": "1.2.8 · 내 계정 화면 · 화면 다듬기\n\n[달라졌어요]\n• 설정의 내 이름 줄을 누르면 내 계정 화면이 열려요. 로그인 방법 연결 · 로그아웃 · 회원 탈퇴는 여기로 옮겼어요\n• 버튼을 길게 눌러도 설명 말풍선이 뜨지 않아요\n• 개인정보 처리방침 웹페이지 주소가 바뀌었어요 (설정 › 개인정보 처리방침 › 웹으로 보기)\n\n[이렇게 써 봐 주세요]\n1. 로그인한 상태로 설정 › 내 이름 줄 → 내 계정 화면 확인\n2. 뒤로 가기 등 버튼을 길게 눌러 보기\n3. 설정 › 개인정보 처리방침 › 오른쪽 위 웹으로 보기"
+    "text": "1.2.9 · 앱스토어 출시 준비
+
+[달라졌어요]
+• 개인정보 처리방침에 회원 정보 서버 위치(대한민국 서울)를 적었어요
+• 앱스토어 출시를 위한 준비를 마쳤어요
+
+[이렇게 써 봐 주세요]
+1. 설정 › 개인정보 처리방침에서 서버 위치 확인
+2. 회원 · 비회원 각각 기록 · 사진 · 엑셀 · 로그아웃을 한 번씩"
   },
   {
     "language": "en-US",
-    "text": "1.2.8 · My Account screen\n\n[IMPROVED]\n• Tap your name in Settings to open My Account: sign-in methods, sign out and delete account moved here\n• No more tooltips on long press\n• New privacy policy web address"
+    "text": "1.2.9 · Ready for the App Store
+
+[IMPROVED]
+• Privacy policy now states the server location (Seoul, Korea)
+• Preparations for the App Store release"
   }
 ]
