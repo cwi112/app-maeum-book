@@ -64,7 +64,8 @@ const _ipad = _Device(Size(1032, 1376), 24, 20, 30);
 const _android = _Device(Size(412, 915), 32, 16, 40);
 
 const _specs = [
-  // App Store: iPhone 6.9" (필수) · 6.5" · iPad 13" (iPad 지원 앱은 필수)
+  // App Store: Dynamic Island iPhone 중형(필수, 2026-11 기준) · 6.9" · 6.5" · iPad 13" (iPad 지원 앱은 필수)
+  _Spec('ios_iphone_6.3', 1206, 2622, 3, TargetPlatform.iOS, _iphone),
   _Spec('ios_iphone_6.9', 1320, 2868, 3, TargetPlatform.iOS, _iphone),
   _Spec('ios_iphone_6.5', 1284, 2778, 3, TargetPlatform.iOS, _iphone),
   _Spec('ios_ipad_13', 2064, 2752, 2, TargetPlatform.iOS, _ipad),
@@ -551,7 +552,8 @@ class _StatusBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const style = TextStyle(
+    // AppColors는 화면 모드(라이트·다크)에 따라 바뀌는 값이라 const로 쓸 수 없다.
+    final style = TextStyle(
       fontFamily: 'Pretendard',
       fontWeight: FontWeight.w600,
       fontSize: 16,
@@ -562,7 +564,7 @@ class _StatusBar extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: ios ? 34 : 22),
       child: Row(
         children: [
-          const Text('9:41', style: style),
+          Text('9:41', style: style),
           const Spacer(),
           for (final icon in [Icons.signal_cellular_alt_rounded, Icons.wifi_rounded, Icons.battery_full_rounded])
             Padding(
