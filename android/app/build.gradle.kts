@@ -12,6 +12,19 @@ val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) load(FileInputStream(keystorePropertiesFile))
 }
 
+// 환경 값: 프로젝트 루트의 .env(Git에 올리지 않음). 없으면 같은 이름의 환경 변수(CI)를 쓴다.
+// 지금은 카카오 로그인 scheme(AndroidManifest의 kakao${kakaoNativeAppKey})에만 쓴다. Dart 쪽은 --dart-define-from-file=.env
+val dotEnv: Map<String, String> = rootProject.file("../.env").let { file ->
+    if (!file.exists()) emptyMap()
+    else file.readLines()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") && it.contains("=") }
+        .associate { it.substringBefore("=").trim() to it.substringAfter("=").trim() }
+}
+fun envValue(key: String): String =
+    dotEnv[key]?.takeIf { it.isNotEmpty() } ?: System.getenv(key)?.takeIf { it.isNotEmpty() }
+        ?: throw GradleException("$key 값이 없습니다. 프로젝트 루트에 .env를 만드세요. (.env.example 참고)")
+
 android {
     namespace = "com.maeumbook.maeum_book"
     compileSdk = flutter.compileSdkVersion
@@ -37,6 +50,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["kakaoNativeAppKey"] = envValue("KAKAO_NATIVE_APP_KEY")
     }
 
     // 릴리스 서명: android/key.properties(깃에 올리지 않음)가 있으면 그 키로 서명한다.

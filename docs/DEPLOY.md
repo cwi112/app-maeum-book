@@ -59,6 +59,15 @@ main에 원하는 변경이 모두 병합된 상태에서:
 
 ## 처음 한 번만 하는 설정
 
+### 앱 연결 값 (.env)
+
+Supabase 주소·공개 키, 카카오 네이티브 앱 키는 코드에 적지 않고 프로젝트 루트의 `.env`에서 넣는다. `.env`는 Git에 올라가지 않는다.
+
+- **로컬**: `.env.example`을 복사해 `.env`를 만들고 값을 채운다. Android Studio 실행 설정(main.dart)의 Additional run args에 `--dart-define-from-file=.env`가 들어 있어야 한다. 터미널은 `fvm flutter run --dart-define-from-file=.env`
+- **Codemagic**: 앱 → Environment variables → 그룹 `app_env`에 `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `KAKAO_NATIVE_APP_KEY` 3개를 넣는다. 빌드 때 `scripts/ci/write_env.sh`가 `.env`와 `ios/Flutter/Env.xcconfig`를 만든다. 값이 없으면 그 단계에서 멈춘다.
+- 카카오 키는 Android(`build.gradle.kts` → AndroidManifest)와 iOS(`Env.xcconfig` → Info.plist)의 로그인 scheme에도 자동으로 들어간다.
+- 값이 빠진 채 실행하면 앱이 켜질 때 "환경 값이 없습니다" 오류로 바로 알려 준다.
+
 ### Android 서명 키
 
 - 키 위치: `C:\Users\dnjsd\keys\maeum_book\` (`upload-keystore.jks`, `key.properties`) — **저장소 밖, 반드시 별도 백업**

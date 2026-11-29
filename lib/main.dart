@@ -25,6 +25,7 @@ Future<void> main() async {
   await AppMonitor.init();
 
   // 카카오 로그인 SDK 준비
+  AppEnv.ensureConfigured();
   await KakaoSdk.init(nativeAppKey: AppEnv.kakaoNativeAppKey);
 
   // Supabase 준비: 지난번 로그인 정보(세션)도 기기에서 불러온다(자동 로그인). 인터넷이 없어도 앱은 그대로 켜진다.

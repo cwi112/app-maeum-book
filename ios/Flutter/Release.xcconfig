@@ -1,1 +1,3 @@
 #include "Generated.xcconfig"
+// .env에서 만든 값 (scripts/ci/write_env.sh, Git에 올리지 않음)
+#include? "Env.xcconfig"
