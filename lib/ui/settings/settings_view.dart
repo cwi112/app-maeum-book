@@ -9,7 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 /// - 데이터: 샘플 데이터로 둘러보기(메모리 전용, 앱을 끄면 사라짐), 모든 기록 지우기(확인 창 필수, 되돌릴 수 없음)
 /// - 데이터: 엑셀로 내보내기(공유하기 · 내 휴대폰에 저장)
 /// - 화면: 화면 모드(시스템 · 라이트 · 다크) 고르기
-/// - 준비 중: 알림, 백업 (누르면 "곧 추가될 기능" 토스트)
+/// - 아직 만들지 않은 기능(알림 등)은 화면에 두지 않는다. (앱스토어 심사는 "준비 중" 같은 미완성 항목을 반려 사유로 본다)
 /// - 앱 정보: 설치된 버전 표시, 누르면 최신 버전 확인 → 업데이트 안내 · 개인정보 처리방침(웹 페이지)
 class SettingsView extends BaseView<SettingsViewModel, SettingsState> {
   const SettingsView({super.key});
@@ -80,9 +80,6 @@ class SettingsView extends BaseView<SettingsViewModel, SettingsState> {
       if (context.mounted) context.showErrorToast(e, '파일을 내보내지 못했어요. 다시 시도해 주세요');
     }
   }
-
-  static void _showComingSoon(BuildContext context) =>
-      context.showToast(AppDefine.comingSoonMessage, type: ToastType.info);
 
   /// 앱 정보를 누르면: 최신 버전인지 확인하고, 아니면 업데이트할 곳(지금은 TestFlight)으로 보낸다.
   Future<void> _checkUpdate(BuildContext context, SettingsViewModel viewModel) async {
@@ -206,27 +203,7 @@ class SettingsView extends BaseView<SettingsViewModel, SettingsState> {
               ],
             ),
           ),
-          const _SectionLabel('준비 중'),
-          // TODO: 기능이 생기면 onTap을 실제 화면으로 바꾼다. 지금은 눌러도 "준비 중" 안내만 띄운다.
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.notifications_none),
-                  title: const Text('알림'),
-                  subtitle: const Text('준비 중'),
-                  onTap: () => _showComingSoon(context),
-                ),
-                const Divider(indent: AppSpacing.screen, endIndent: AppSpacing.screen),
-                ListTile(
-                  leading: const Icon(Icons.cloud_outlined),
-                  title: const Text('백업'),
-                  subtitle: const Text('준비 중'),
-                  onTap: () => _showComingSoon(context),
-                ),
-              ],
-            ),
-          ),
+          // 알림 등 새 기능은 실제로 동작할 때 이 자리에 섹션을 더한다. (미완성 항목은 두지 않음)
           const _SectionLabel('정보'),
           Card(
             child: Column(

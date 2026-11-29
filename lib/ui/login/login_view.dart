@@ -115,7 +115,7 @@ class LoginView extends BaseView<LoginViewModel, LoginMethod?> {
               const AppText.headline('마음장부에 로그인'),
               const SizedBox(height: AppSpacing.sm),
               AppText.body(
-                '로그인해 두면 곧 추가될 백업 기능으로\n기록을 안전하게 보관할 수 있어요',
+                '로그인하면 기록과 사진을 서버에 보관해서\n휴대폰을 바꿔도 그대로예요',
                 color: AppColors.textSecondary,
                 align: TextAlign.center,
               ),

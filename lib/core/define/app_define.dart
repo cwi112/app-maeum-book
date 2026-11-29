@@ -39,5 +39,4 @@ abstract final class AppDefine {
   static const int amountMax = 100000000;
 
   // ── 메시지 ─────────────────────────────
-  static const String comingSoonMessage = '곧 추가될 기능이에요';
 }

@@ -1,22 +1,22 @@
 [
   {
     "language": "ko",
-    "text": "1.2.9 · 앱스토어 출시 준비
+    "text": "1.2.10 · 설정 화면 정리
 
 [달라졌어요]
-• 개인정보 처리방침에 회원 정보 서버 위치(대한민국 서울)를 적었어요
-• 앱스토어 출시를 위한 준비를 마쳤어요
+• 아직 준비 중인 알림 · 백업 항목을 설정에서 숨겼어요
+• 로그인 화면 안내 문구를 지금 기능에 맞게 고쳤어요
 
 [이렇게 써 봐 주세요]
-1. 설정 › 개인정보 처리방침에서 서버 위치 확인
-2. 회원 · 비회원 각각 기록 · 사진 · 엑셀 · 로그아웃을 한 번씩"
+1. 설정 화면에 준비 중 항목이 없는지 확인
+2. 로그아웃 후 로그인 화면 문구 확인"
   },
   {
     "language": "en-US",
-    "text": "1.2.9 · Ready for the App Store
+    "text": "1.2.10 · Settings cleanup
 
 [IMPROVED]
-• Privacy policy now states the server location (Seoul, Korea)
-• Preparations for the App Store release"
+• Hid features that are not ready yet (notifications, backup)
+• Updated the sign-in screen message"
   }
 ]
