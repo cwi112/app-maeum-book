@@ -95,9 +95,41 @@ String _casesSheet(List<String> header, List<List<String>> body) {
   sb
     ..write('</sheetData>')
     ..write('<autoFilter ref="A1:$lastCol${body.length + 1}"/>')
+    ..write(_validations())
     ..write('<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>')
     ..write('<pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/>')
     ..write('</worksheet>');
+  return sb.toString();
+}
+
+/// 입력 칸 드롭다운: 정해진 값만 고르게 해서 필터 · 요약 개수가 어긋나지 않게 한다. (행 1000까지 = 새 TC 추가 대비)
+const _lists = [
+  ('B', '모듈', ['시작', '탐색', '기록 입력', '목록', '받아요 · 행사', '행사 사진', '통계', '엑셀', '설정', '로그인 · 계정', '동기화', '업데이트', '데이터']),
+  ('E', '우선순위', ['P1', 'P2', 'P3']),
+  ('F', '유형', ['기능', 'UI', '예외', '경계값', '데이터 무결성', '호환성', '회귀', '보안 · 데이터 보호']),
+  ('G', '설계 기법', ['-', '동등 분할', '경계값 분석', '결정 테이블', '상태 전이']),
+  ('L', '자동화', ['단위', '위젯', 'Appium 예정', '수동']),
+  ('N', '플랫폼', ['Android/iOS', 'Android', 'iOS', '-']),
+  ('O', '상태', ['미실행', 'Pass', 'Fail', 'Blocked']),
+];
+
+String _validations() {
+  final sb = StringBuffer('<dataValidations count="${_lists.length + 1}">');
+  for (final (col, name, values) in _lists) {
+    sb.write(
+      '<dataValidation type="list" allowBlank="1" showErrorMessage="1" errorTitle="${_esc('$name 입력 오류')}" '
+      'error="${_esc('목록에 있는 값만 입력할 수 있습니다: ${values.join(' / ')}')}" sqref="${col}2:${col}1000">'
+      '<formula1>${_esc('"${values.join(',')}"')}</formula1></dataValidation>',
+    );
+  }
+  // 최근 실행일: YYYY-MM-DD 글자로
+  sb.write(
+    '<dataValidation type="custom" allowBlank="1" showInputMessage="1" showErrorMessage="1" '
+    'errorTitle="최근 실행일 입력 오류" error="YYYY-MM-DD 형식으로 입력하세요 (예: 2026-11-30)." '
+    'promptTitle="최근 실행일" prompt="YYYY-MM-DD 형식" sqref="P2:P1000">'
+    '<formula1>${_esc('OR(P2="",AND(LEN(P2)=10,MID(P2,5,1)="-",MID(P2,8,1)="-",ISNUMBER(DATEVALUE(P2))))')}</formula1>'
+    '</dataValidation></dataValidations>',
+  );
   return sb.toString();
 }
 
