@@ -160,6 +160,10 @@ lib/
    └─ settings/          # 설정
 ```
 
+## 테스트 케이스 (QA)
+
+기능별 테스트 케이스 102개를 모듈 → 기능 → 시나리오로 나누고, 각 케이스에 우선순위 · 설계 기법(동등 분할 · 경계값 · 상태 전이 · 결정 테이블) · 자동화 위치를 적었습니다. 80개는 단위 · 위젯 테스트로 자동화되어 있습니다. 전략과 서식은 [docs/qa/README.md](docs/qa/README.md), 케이스 원본은 [docs/qa/test_cases.csv](docs/qa/test_cases.csv)에 있습니다.
+
 ## 자동화 테스트 (Appium)
 
 나중에 Appium으로 UI 자동화 테스트를 돌릴 수 있도록, 누르거나 확인해야 하는 화면 요소에는 고정된 이름을 붙여 두었습니다. 이름은 `lib/core/define/test_ids.dart`에 모여 있습니다.
