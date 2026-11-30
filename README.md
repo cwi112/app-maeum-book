@@ -162,7 +162,7 @@ lib/
 
 ## 테스트 케이스 (QA)
 
-기능별 테스트 케이스 102개를 모듈 → 기능 → 시나리오로 나누고, 각 케이스에 우선순위 · 설계 기법(동등 분할 · 경계값 · 상태 전이 · 결정 테이블) · 자동화 위치를 적었습니다. 80개는 단위 · 위젯 테스트로 자동화되어 있습니다. 전략과 서식은 [docs/qa/README.md](docs/qa/README.md), 케이스는 [docs/qa/test_cases.xlsx](docs/qa/test_cases.xlsx)(엑셀) · [docs/qa/test_cases.csv](docs/qa/test_cases.csv)(원본)에 있습니다.
+기능별 테스트 케이스 102개를 대분류 → 중분류 → 소분류로 나누고, 우선순위 · 플랫폼별(Android · iOS) 결과 · 자동화 여부를 기록합니다. 80개는 단위 · 위젯 테스트로 자동화되어 있습니다. 변경 이력 · QA 계획과 결과 요약 · 결함 목록까지 엑셀 파일 하나([docs/qa/maeum_book_TC.xlsx](docs/qa/maeum_book_TC.xlsx))로 관리하며, 사용 방법은 [docs/qa/README.md](docs/qa/README.md)에 있습니다.
 
 ## 자동화 테스트 (Appium)
 
