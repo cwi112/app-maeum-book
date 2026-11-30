@@ -1,6 +1,6 @@
 # QA — 테스트 케이스
 
-마음장부 1.2.10의 테스트 케이스와 테스트 전략. 원본은 [test_cases.csv](test_cases.csv) (Notion 데이터베이스로도 옮겨 관리).
+마음장부 1.2.10의 테스트 케이스와 테스트 전략. 원본은 [test_cases.csv](test_cases.csv), 엑셀 파일은 [test_cases.xlsx](test_cases.xlsx) (필터 · 우선순위 / 상태 색 · 요약 시트, CSV를 고친 뒤 `fvm dart run tool/qa_cases_to_xlsx.dart`로 다시 만듦). Notion 데이터베이스로도 옮겨 관리한다.
 
 ## 요약 (2026-11-30)
 
