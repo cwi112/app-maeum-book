@@ -55,3 +55,6 @@ app.*.map.json
 !.env.example
 # .env에서 만들어지는 iOS 설정 (scripts/ci/write_env.sh)
 /ios/Flutter/Env.xcconfig
+
+# 엑셀 · 워드가 파일을 열 때 만드는 임시 잠금 파일
+~$*
