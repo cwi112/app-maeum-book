@@ -44,7 +44,7 @@
 - [x] 카카오 · Apple 로그인 (Supabase Auth), 자동 로그인 · 만료 안내, 로그아웃, 회원 탈퇴 — 설정 방법은 [docs/AUTH_SETUP.md](docs/AUTH_SETUP.md)
 - [x] 로그인 없이 시작하기(비회원), 카카오 ↔ Apple 계정 연결
 - [x] 회원 장부 서버 저장 (Supabase, 서버가 원본 · 기기는 계정별 사본), 첫 로그인 때 비로그인 기록 옮기기, 인터넷 끊김 안내
-- [x] 설정 > 앱 정보: 설치된 버전 표시, 눌러서 최신 버전 확인 → 업데이트 안내 (지금은 TestFlight, 출시 후 App Store)
+- [x] 설정 > 앱 정보: 설치된 버전 표시, 눌러서 최신 버전 확인 → 업데이트 안내 (iOS는 App Store, Android는 GitHub 릴리스)
 
 엑셀 내보내기는 이 앱에서 제일 중요하게 생각하는 기능입니다. 부모님 세대처럼 엑셀로 정리해 두는 경우가 많아서, 앱에 쌓인 기록을 언제든 파일로 꺼내 볼 수 있어야 한다고 생각했습니다. 그래서 DB 테이블도 처음부터 엑셀 열(날짜, 종류, 상대방, 금액, 보냄/받음, 관계, 메모)과 똑같이 잡았습니다.
 
@@ -222,7 +222,7 @@ fvm dart run build_runner build
 - 업데이트 소식은 [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md), TestFlight 문구는 elease_notes.json(Codemagic이 자동 등록), 스토어 스크린샷은 store_assets/(실제 화면을 규격별로 자동 생성)에 있습니다.
 - Supabase 주소 · 공개 키와 카카오 앱 키는 코드에 적지 않고 `.env`(Git 제외)에서 넣습니다. Dart는 `--dart-define-from-file=.env`로 읽고, 카카오 로그인 scheme도 같은 파일에서 Android는 Gradle이, iOS는 빌드 때 만든 xcconfig가 채웁니다. Codemagic은 환경 변수 그룹으로 같은 `.env`를 만들어 쓰기 때문에, 키를 바꿀 때 코드를 고칠 일이 없습니다. 형식은 [.env.example](.env.example)에 있습니다.
 - 빌드 번호를 스크립트가 한 곳(pubspec)에서만 올리기 때문에, 두 플랫폼의 버전이 항상 같고 스토어에서 번호가 겹치는 일이 없습니다.
-- 같은 스크립트가 저장소의 `app_version.json`(최신 버전, 업데이트 주소)도 올립니다. 앱의 설정 > 앱 정보를 누르면 이 파일과 설치된 버전을 비교해, 새 버전이 있으면 업데이트할 곳으로 보냅니다. 별도 서버 없이 GitHub의 파일 하나로 처리했고, App Store에 출시하면 앱을 다시 배포하지 않고 이 파일의 `iosUrl`만 바꾸면 됩니다.
+- 같은 스크립트가 저장소의 `app_version.json`(최신 버전, 업데이트 주소)도 올립니다. 앱의 설정 > 앱 정보를 누르면 이 파일과 설치된 버전을 비교해, 새 버전이 있으면 업데이트할 곳으로 보냅니다. 별도 서버 없이 GitHub의 파일 하나로 처리했고, App Store 출시 때도 앱을 다시 배포하지 않고 이 파일의 `iosUrl`만 App Store 주소로 바꿨습니다.
 
 ## 디자인
 

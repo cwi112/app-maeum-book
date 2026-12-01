@@ -3,12 +3,12 @@
 /// ```json
 /// {
 ///   "latestVersion": "1.0.2",
-///   "iosUrl": "itms-beta://",
+///   "iosUrl": "https://apps.apple.com/app/id6839007793",
 ///   "androidUrl": "https://github.com/cwi112/maeum_book/releases/latest"
 /// }
 /// ```
-/// 지금 iOS는 TestFlight 앱(`itms-beta://`)으로 보낸다.
-/// App Store에 출시하면 `iosUrl`만 App Store 주소로 바꾸면 되고, 앱을 다시 배포할 필요는 없다.
+/// iOS는 App Store 앱 페이지로 보낸다. (2026-12-01 출시 전에는 TestFlight `itms-beta://`)
+/// 주소를 바꿀 때는 이 파일만 고치면 되고, 앱을 다시 배포할 필요는 없다.
 class AppUpdateInfo {
   const AppUpdateInfo({required this.latestVersion, this.iosUrl, this.androidUrl});
 
