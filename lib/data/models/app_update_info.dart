@@ -4,7 +4,7 @@
 /// {
 ///   "latestVersion": "1.0.2",
 ///   "iosUrl": "https://apps.apple.com/app/id6839007793",
-///   "androidUrl": "https://github.com/cwi112/maeum_book/releases/latest"
+///   "androidUrl": "https://github.com/cwi112/app-maeum-book/releases/latest"
 /// }
 /// ```
 /// iOS는 App Store 앱 페이지로 보낸다. (2026-12-01 출시 전에는 TestFlight `itms-beta://`)
