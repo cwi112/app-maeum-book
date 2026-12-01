@@ -107,7 +107,7 @@ Supabase 주소·공개 키, 카카오 네이티브 앱 키는 코드에 적지 
 8. Codemagic → 앱 `maeum_book` → 설정(톱니바퀴) → **Webhooks** → **Update webhook**
    → GitHub 저장소 Settings → Webhooks에 `api.codemagic.io/hooks/...`가 생긴다.
    이게 없으면 태그를 push해도 Codemagic이 알지 못해 빌드가 자동으로 시작되지 않는다.
-   (확인: `gh api repos/cwi112/maeum_book/hooks --jq '.[].config.url'`)
+   (확인: `gh api repos/cwi112/app-maeum-book/hooks --jq '.[].config.url'`)
    웹훅이 없을 때 이미 push한 태그는 Codemagic → Start new build → **Build tag**에서 태그를 골라 수동 실행한다.
 
 `codemagic.yaml`의 `ios_signing`은 6번에서 가져온 프로파일을 번들 ID·배포 종류로 찾아 쓴다.
