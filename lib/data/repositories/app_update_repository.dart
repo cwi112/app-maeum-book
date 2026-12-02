@@ -40,6 +40,31 @@ class AppUpdateRepository {
     }
   }
 
+  /// 앱을 켤 때 띄울 업데이트 안내를 정한다. 띄울 것이 없거나 확인에 실패하면 null. (실패로 앱을 막지 않는다)
+  ///
+  /// 강제(minVersion)가 권장(recommendVersion)보다 먼저다.
+  Future<AppUpdatePrompt?> checkPrompt() async {
+    try {
+      final current = await currentVersion();
+      final info = await fetchLatest();
+      final url = defaultTargetPlatform == TargetPlatform.iOS ? info.iosUrl : info.androidUrl;
+      return promptFor(info, current: current, url: url);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// [info]와 설치된 버전 [current]로 띄울 안내를 고른다. (인터넷 없이 테스트할 수 있게 따로 뺐다)
+  static AppUpdatePrompt? promptFor(AppUpdateInfo info, {required String current, String? url}) {
+    final min = info.minVersion;
+    if (min != null && isNewer(min, current)) return AppUpdatePrompt(isRequired: true, version: min, url: url);
+    final recommend = info.recommendVersion;
+    if (recommend != null && isNewer(recommend, current)) {
+      return AppUpdatePrompt(isRequired: false, version: recommend, url: url);
+    }
+    return null;
+  }
+
   /// [latest]가 [current]보다 높은 버전이면 true. 점으로 나눈 숫자를 앞자리부터 비교한다.
   ///
   /// ```dart

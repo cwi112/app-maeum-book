@@ -149,3 +149,7 @@ fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 
 
 - 소개 문구 · 순서는 `screenshots/store_screenshots_test.dart`의 `_shots`에서 바꾼다.
 - TestFlight 자체는 스크린샷이 필요 없다. (App Store 출시 · Play 출시 때 필요)
+
+## 출시 후: 업데이트 안내 창
+
+스토어에 공개된 뒤 옛 버전 사용자에게 업데이트 창을 띄우려면 `.\scripts\update-popup.ps1 recommend <버전>`(권장) 또는 `force <버전>`(강제). 릴리스 스크립트는 이 값을 건드리지 않는다. 자세한 내용은 [UPDATE_POPUP.md](UPDATE_POPUP.md)

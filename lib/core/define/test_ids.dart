@@ -91,6 +91,11 @@ abstract final class TestIds {
   static const String dialogCancel = 'dialog_cancel';
   static const String dialogInput = 'dialog_input';
 
+  // ── 업데이트 안내 (앱을 켤 때) ─────────
+  static const String updatePrompt = 'update_prompt';
+  static const String updateGo = 'update_go';
+  static const String updateLater = 'update_later';
+
   // ── 검색·필터 ──────────────────────────
   /// 검색창·필터 버튼: ledger_search_sent / ledger_filter_sent
   static String ledgerSearch(Enum direction) => 'ledger_search_${direction.name}';

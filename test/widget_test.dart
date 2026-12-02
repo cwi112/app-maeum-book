@@ -16,9 +16,11 @@ import 'package:maeum_book/core/theme/app_theme.dart';
 import 'package:maeum_book/data/data.dart';
 import 'package:maeum_book/data/database/app_database.dart' show EventPhotosCompanion;
 import 'package:maeum_book/ui/login/auth_session_watcher.dart';
+import 'package:maeum_book/ui/update/update_gate_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fakes/fake_app_update_repository.dart';
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_export_file_service.dart';
 import 'fakes/fake_photo_picker.dart';
@@ -34,6 +36,7 @@ void main() {
   late FakeExportFileService exportService;
   late Directory photoRoot; // 사진 폴더 (테스트마다 새 임시 폴더)
   late FakePhotoPicker photoPicker;
+  late FakeAppUpdateRepository updateRepository; // 앱을 켤 때 업데이트 확인 (인터넷 없이)
 
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -53,6 +56,7 @@ void main() {
       } on FileSystemException catch (_) {} // 윈도우에서 파일을 아직 쥐고 있으면 임시 폴더라 그냥 둔다
     });
     photoPicker = FakePhotoPicker();
+    updateRepository = FakeAppUpdateRepository();
   });
 
   // 로딩 중에는 스피너가 계속 돌아서 pumpAndSettle이 끝나지 않는다.
@@ -85,6 +89,7 @@ void main() {
           photoRootProvider.overrideWithValue(() async => photoRoot),
           photoPickerProvider.overrideWithValue(photoPicker),
           photoProcessorProvider.overrideWithValue(const FakePhotoProcessor()),
+          appUpdateRepositoryProvider.overrideWithValue(updateRepository),
         ],
         child: const App(),
       ),
@@ -1082,5 +1087,37 @@ void main() {
 
     await closeApp(tester);
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('업데이트 안내: 강제(minVersion)는 닫을 수 없고, 뒤 화면을 누를 수 없다', (tester) async {
+    updateRepository.prompt = const AppUpdatePrompt(isRequired: true, version: '9.0.0', url: 'https://example.invalid');
+    await pumpApp(tester);
+    expect(find.text('업데이트가 필요해요'), findsOneWidget);
+    expect(find.bySemanticsIdentifier(TestIds.updateGo), findsOneWidget);
+    expect(find.bySemanticsIdentifier(TestIds.updateLater), findsNothing); // "나중에" 없음
+
+    // 뒤의 하단 탭을 눌러도 화면이 바뀌지 않는다 (보내요 그대로)
+    await tester.tap(find.bySemanticsIdentifier(TestIds.tabSettings), warnIfMissed: false);
+    await settle(tester);
+    expect(find.text('보내요'), findsNWidgets(2)); // 탭 이름 + 화면 제목
+    expect(find.text('업데이트가 필요해요'), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('업데이트 안내: 권장(recommendVersion)은 나중에로 닫고, 그 버전을 기억한다', (tester) async {
+    updateRepository.prompt = const AppUpdatePrompt(
+      isRequired: false,
+      version: '9.0.0',
+      url: 'https://example.invalid',
+    );
+    await pumpApp(tester);
+    expect(find.text('새 버전이 나왔어요'), findsOneWidget);
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.updateLater));
+    expect(find.text('새 버전이 나왔어요'), findsNothing);
+    expect(prefs.getString(UpdateGateViewModel.skippedVersionKey), '9.0.0');
+
+    await closeApp(tester);
   });
 }
