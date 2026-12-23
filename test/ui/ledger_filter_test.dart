@@ -32,6 +32,20 @@ void main() {
     expect(LedgerPeriod.recent3Months.contains(DateTime(2026, 8, 23), now), isFalse);
   });
 
+  test('최근 3개월: 석 달 전에 같은 날이 없으면 그 달의 마지막 날부터다', () {
+    // 5월 31일의 석 달 전은 "2월 31일"이라 없는 날 → 2월 28일부터 (예전에는 3월 3일로 밀려 기록이 빠졌다)
+    final may31 = DateTime(2026, 5, 31);
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2026, 2, 28), may31), isTrue);
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2026, 3, 1), may31), isTrue);
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2026, 2, 27), may31), isFalse);
+    // 윤년은 2월 29일부터
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2028, 2, 28), DateTime(2028, 5, 31)), isFalse);
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2028, 2, 29), DateTime(2028, 5, 31)), isTrue);
+    // 해를 넘기는 경우: 1월 31일 → 지난해 10월 31일
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2025, 10, 31), DateTime(2026, 1, 31)), isTrue);
+    expect(LedgerPeriod.recent3Months.contains(DateTime(2025, 10, 30), DateTime(2026, 1, 31)), isFalse);
+  });
+
   test('여러 조건은 모두 만족해야 한다(AND)', () {
     const filter = LedgerFilter(query: '김', eventTypeId: 2, period: LedgerPeriod.thisYear);
     expect(filter.matches(entry('김철수', now, typeId: 2), now), isTrue);

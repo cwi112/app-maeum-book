@@ -6,7 +6,7 @@ import 'package:maeum_book/data/remote/remote_ledger_store.dart';
 ///
 /// | 상태 | [remote] | 동작 |
 /// |---|---|---|
-/// | 비로그인 | null | 기기 DB에만 쓴다 |
+/// | 비로그인 | null | 기기 DB에만 쓴다 (한 트랜잭션) |
 /// | 로그인 | 있음 | 기기 DB에 쓰고 **같은 트랜잭션 안에서** 서버에 보낸다. 서버가 실패하면(인터넷 없음 등) 기기 쪽도 취소된다 |
 ///
 /// 그래서 회원의 기기 사본은 항상 서버 원본과 같고, 인터넷이 없으면 저장되지 않는다. ([NetworkException])
@@ -18,7 +18,9 @@ mixin RemoteFirstWrite {
   /// [local]로 기기 DB를 바꾸고, 회원이면 [push]로 서버에 보낸다. 둘 다 성공해야 남는다.
   Future<T> write<T>(Future<T> Function() local, Future<void> Function(T result, RemoteLedgerStore remote) push) async {
     final server = remote;
-    if (server == null) return local();
+    // 비로그인도 트랜잭션으로 묶는다. 화면은 트랜잭션이 끝난 뒤에 바뀐 것을 알게 되므로, 사진처럼 "정보 저장 → 파일 저장"이
+    // 이어질 때 파일이 없는 중간 상태가 화면에 보이지 않는다. 중간에 실패하면 정보도 함께 되돌려진다.
+    if (server == null) return db.transaction(local);
     return db.transaction(() async {
       final result = await local();
       await push(result, server);

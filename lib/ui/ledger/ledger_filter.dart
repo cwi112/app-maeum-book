@@ -16,8 +16,16 @@ enum LedgerPeriod {
     LedgerPeriod.all => true,
     LedgerPeriod.thisYear => date.year == now.year,
     LedgerPeriod.lastYear => date.year == now.year - 1,
-    LedgerPeriod.recent3Months => !date.isBefore(DateTime(now.year, now.month - 3, now.day)),
+    LedgerPeriod.recent3Months => !date.isBefore(_threeMonthsBefore(now)),
   };
+
+  /// [now]의 석 달 전 날짜. 그 달에 같은 날이 없으면 그 달의 마지막 날. (5월 31일 → 2월 28일)
+  ///
+  /// `DateTime(2026, 2, 31)`은 오류 없이 3월 3일이 되므로, 그대로 쓰면 월말에 며칠 치 기록이 빠진다.
+  static DateTime _threeMonthsBefore(DateTime now) {
+    final lastDay = DateTime(now.year, now.month - 2, 0).day; // 다음 달의 0일 = 석 달 전 달의 마지막 날
+    return DateTime(now.year, now.month - 3, now.day < lastDay ? now.day : lastDay);
+  }
 }
 
 /// 보내요·받아요 목록의 검색·필터 조건. (ledger_list_view_model.dart의 일부 — part of)

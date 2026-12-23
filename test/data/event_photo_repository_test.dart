@@ -52,6 +52,34 @@ void main() {
       expect(server.photos, isEmpty); // 서버에는 아무것도 안 감
     });
 
+    test('사진 정보가 화면에 알려질 때는 파일이 이미 저장돼 있다 (넣은 직후 "사진 없음"이 보이던 문제)', () async {
+      final eventId = await addEvent();
+      final repository = repo();
+      final seen = <Uint8List?>[];
+      // 화면처럼, 목록에 새 사진이 나타나는 순간 작은 사진을 읽어 본다
+      final subscription = repository.watchByEvent(eventId).listen((photos) async {
+        for (final photo in photos) {
+          seen.add(await repository.loadImage(photo.id, thumb: true));
+        }
+      });
+      await repository.add(eventId, jpeg(800, 600));
+      await pumpEventQueue();
+      await subscription.cancel();
+
+      expect(seen, isNotEmpty);
+      expect(seen, everyElement(isNotNull));
+    });
+
+    test('파일을 저장하지 못하면 사진 정보도 남지 않는다', () async {
+      final eventId = await addEvent();
+      final broken = EventPhotoRepository(
+        db.eventPhotoDao,
+        files: PhotoFiles(() async => throw const FileSystemException('저장 공간 부족')),
+      );
+      await expectLater(broken.add(eventId, jpeg(400, 300)), throwsA(isA<FileSystemException>()));
+      expect(await db.eventPhotoDao.getAll(), isEmpty);
+    });
+
     test('보낸 분 · 메모를 고치고, 지우면 정보와 파일이 모두 사라진다', () async {
       final eventId = await addEvent();
       final repository = repo();

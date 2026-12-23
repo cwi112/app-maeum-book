@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show DatabaseConnection, driftRuntimeOptions;
 import 'package:drift/native.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -83,6 +84,10 @@ void main() {
       await settle();
       final bottomError = tester.takeException();
       if (bottomError != null) failures.add('통계 아래쪽: $bottomError');
+      // 카드 제목이 "많이 주고받은 …"처럼 잘리지 않는다
+      final title = find.text('많이 주고받은 사람');
+      expect(title, findsOneWidget);
+      expect(tester.renderObject<RenderParagraph>(title).didExceedMaxLines, isFalse, reason: '통계 카드 제목이 잘림');
       expect(failures, isEmpty, reason: failures.join('\n'));
 
       await tester.pumpWidget(const SizedBox.shrink());
