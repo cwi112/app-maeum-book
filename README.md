@@ -12,15 +12,17 @@
 
 ## 화면
 
-| 보내요 | 받아요 | 통계 | 설정 |
+| 보내요 | 받아요 | 통계 | 엑셀 내보내기 |
 |:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/sent.png" width="190"/> | <img src="docs/screenshots/received.png" width="190"/> | <img src="docs/screenshots/stats.png" width="190"/> | <img src="docs/screenshots/settings.png" width="190"/> |
+| <img src="store_assets/ios_iphone_6.3/01_sent.png" width="190"/> | <img src="store_assets/ios_iphone_6.3/02_received.png" width="190"/> | <img src="store_assets/ios_iphone_6.3/04_stats.png" width="190"/> | <img src="store_assets/ios_iphone_6.3/05_excel.png" width="190"/> |
 
-지금은 화면 구조와 디자인까지만 잡아 둔 상태라 데이터는 아직 비어 있습니다.
+App Store에 출시했고, 지금도 기능을 더하며 업데이트하고 있습니다. Android는 스토어 출시를 준비하고 있습니다.
+
+**App Store**: https://apps.apple.com/kr/app/id6839007793
 
 ## 기능
 
-만들려고 하는 기능은 아래와 같습니다. 체크된 건 구현이 끝난 것입니다.
+체크된 것은 구현이 끝난 기능이고, 나머지는 앞으로 만들 기능입니다.
 
 - [x] 보내요 / 받아요 / 통계 / 설정 탭 구성
 - [x] 공통 디자인(색상, 글꼴, 간격)과 공통 컴포넌트
@@ -72,12 +74,14 @@
 - 로컬 DB: drift 2.35 (SQLite)
 - 그래프: fl_chart(도넛·막대 차트 컴포넌트로 감쌈), 밀어서 삭제: flutter_slidable
 - 화면 이동: go_router 18 (하단 탭은 StatefulShellRoute)
+- 로그인 · 서버: Supabase(Auth, Postgres, Storage), 카카오 · Apple 로그인
+- 오류 기록 · 사용 분석: Firebase Crashlytics, Analytics
 - 글꼴: Pretendard(본문), 고운바탕(제목, 금액)
 - 배포: Codemagic(iOS → TestFlight), GitHub Actions(PR 검사, Android APK 릴리스 — 준비 중)
 
 상태관리는 GetX, Provider, Bloc, Riverpod을 놓고 고민했습니다. GetX가 시작하기는 제일 쉬웠지만 최근 1년 동안 업데이트가 없었고, Provider는 만든 사람이 Riverpod 쪽을 권하고 있었습니다. Bloc은 이 정도 규모의 앱에는 코드가 너무 많아질 것 같았습니다. Riverpod은 지금도 꾸준히 업데이트되고 있고, `Notifier`가 MVVM의 ViewModel 역할과 잘 맞아서 최종적으로 골랐습니다.
 
-DB는 개인용 앱이라 서버 없이 휴대폰 안에 저장하기로 했습니다. 처음엔 Hive를 생각했는데 원래 패키지는 2022년 이후로 업데이트가 멈춰 있었습니다. 그리고 이 앱은 "사람별 합계", "월별 합계"처럼 묶어서 더하는 일이 많아서 키-값 저장소보다 SQL이 낫다고 판단했고, 타입 안전하게 SQL을 쓸 수 있는 Drift를 골랐습니다. Drift는 테이블이 바뀌면 Stream으로 새 결과를 보내주기 때문에, 기록을 저장하면 목록과 합계가 따로 새로고침하지 않아도 바로 바뀝니다.
+처음에는 개인용 앱이라 서버 없이 휴대폰 안에만 저장했습니다. 이후 휴대폰을 바꿔도 기록이 남도록 로그인과 서버 저장(Supabase)을 더했고, 비회원은 지금도 휴대폰 안에만 저장합니다. 기기 DB로는 처음에 Hive를 생각했는데 원래 패키지는 2022년 이후로 업데이트가 멈춰 있었습니다. 그리고 이 앱은 "사람별 합계", "월별 합계"처럼 묶어서 더하는 일이 많아서 키-값 저장소보다 SQL이 낫다고 판단했고, 타입 안전하게 SQL을 쓸 수 있는 Drift를 골랐습니다. Drift는 테이블이 바뀌면 Stream으로 새 결과를 보내주기 때문에, 기록을 저장하면 목록과 합계가 따로 새로고침하지 않아도 바로 바뀝니다.
 
 화면 이동은 go_router를 썼습니다. 탭 화면 위에 입력·상세 화면이 쌓이는 구조라 경로로 화면을 관리하는 편이 깔끔했고, Flutter 팀이 직접 관리하는 패키지라 오래 쓰기에도 안심이 됐습니다.
 
@@ -91,6 +95,7 @@ flowchart LR
     ViewModel -- "state 변경 시 다시 그림" --> View
     ViewModel --> Repository
     Repository --> DAO
+    Repository -- "회원만" --> Remote[("Supabase")]
     DAO --> DB[("SQLite")]
     DB -. "데이터가 바뀌면 Stream으로 알림" .-> ViewModel
 ```
@@ -149,10 +154,16 @@ lib/
 │  ├─ data.dart
 │  ├─ models/            # 보냄/받음, 경조사 종류, 합계 모델
 │  ├─ database/          # Drift DB, 테이블(기록·행사·경조사 종류), DAO, 마이그레이션
+│  ├─ remote/            # Supabase 장부 저장, 시간 제한이 있는 통신
+│  ├─ sync/              # 서버와 기기 장부 맞추기
+│  ├─ photos/            # 화환 사진 저장
+│  ├─ export/            # 엑셀 내보내기
 │  ├─ repositories/      # ViewModel이 쓰는 저장소
 │  └─ providers.dart     # DB, Repository provider
 └─ ui/
    ├─ main/              # 하단 탭
+   ├─ login/             # 로그인
+   ├─ update/            # 업데이트 안내 창
    ├─ ledger/            # 보내요 (기록 목록, 검색·필터)
    ├─ event/             # 받아요 (행사 목록, 행사 상세, 행사 만들기)
    ├─ event_type/        # 경조사 종류 관리
@@ -167,7 +178,7 @@ lib/
 
 ## 자동화 테스트 (Appium)
 
-나중에 Appium으로 UI 자동화 테스트를 돌릴 수 있도록, 누르거나 확인해야 하는 화면 요소에는 고정된 이름을 붙여 두었습니다. 이름은 `lib/core/define/test_ids.dart`에 모여 있습니다.
+Appium 자동화 테스트는 별도 저장소([qa-maeum-book](https://github.com/cwi112/qa-maeum-book))에서 관리합니다. 테스트가 화면 요소를 찾을 수 있도록 누르거나 확인해야 하는 화면 요소에는 고정된 이름을 붙여 두었습니다. 이름은 `lib/core/define/test_ids.dart`에 모여 있습니다.
 
 Flutter의 `Semantics.identifier`를 쓰기 때문에 Android에서는 `resource-id`, iOS에서는 `accessibilityIdentifier`로 그대로 보입니다. 화면 문구가 바뀌어도 테스트가 깨지지 않고, 사용자의 화면 낭독(TalkBack)에는 영향이 없습니다.
 
@@ -220,7 +231,7 @@ fvm dart run build_runner build
 - 스크립트가 `pubspec.yaml`의 버전과 빌드 번호를 올리고 `v1.0.1` 태그를 붙이면, 두 곳에서 동시에 배포가 시작됩니다.
   - **Android** (준비 중): GitHub Actions가 서명된 APK를 만들어 GitHub Releases에 올립니다. 폰에서 링크를 눌러 바로 설치할 수 있습니다. (카카오톡은 APK 전송을 막아서 이 방식을 택했습니다.)
   - **iOS**: Windows에서 개발하고 있어 iOS를 직접 빌드할 수 없기 때문에, [Codemagic](https://codemagic.io)의 클라우드 Mac에서 빌드해 TestFlight에 올립니다. 배포 인증서와 프로비저닝 프로파일은 Codemagic에 한 번 등록해 두고, 빌드할 때 번들 ID로 찾아 서명합니다.
-- 업데이트 소식은 [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md), TestFlight 문구는 elease_notes.json(Codemagic이 자동 등록), 스토어 스크린샷은 store_assets/(실제 화면을 규격별로 자동 생성)에 있습니다.
+- 업데이트 소식은 [docs/RELEASE_NOTES.md](docs/RELEASE_NOTES.md), TestFlight 문구는 `release_notes.json`(Codemagic이 자동 등록), 스토어 스크린샷은 store_assets/(실제 화면을 규격별로 자동 생성)에 있습니다.
 - Supabase 주소 · 공개 키와 카카오 앱 키는 코드에 적지 않고 `.env`(Git 제외)에서 넣습니다. Dart는 `--dart-define-from-file=.env`로 읽고, 카카오 로그인 scheme도 같은 파일에서 Android는 Gradle이, iOS는 빌드 때 만든 xcconfig가 채웁니다. Codemagic은 환경 변수 그룹으로 같은 `.env`를 만들어 쓰기 때문에, 키를 바꿀 때 코드를 고칠 일이 없습니다. 형식은 [.env.example](.env.example)에 있습니다.
 - 빌드 번호를 스크립트가 한 곳(pubspec)에서만 올리기 때문에, 두 플랫폼의 버전이 항상 같고 스토어에서 번호가 겹치는 일이 없습니다.
 - 같은 스크립트가 저장소의 `app_version.json`(최신 버전, 업데이트 주소)도 올립니다. 앱의 설정 > 앱 정보를 누르면 이 파일과 설치된 버전을 비교해, 새 버전이 있으면 업데이트할 곳으로 보냅니다. 별도 서버 없이 GitHub의 파일 하나로 처리했고, App Store 출시 때도 앱을 다시 배포하지 않고 이 파일의 `iosUrl`만 App Store 주소로 바꿨습니다. 같은 파일의 `minVersion` · `recommendVersion`으로 앱을 켤 때 강제 · 권장 업데이트 창도 띄웁니다. 켜고 끄는 건 `scripts/update-popup.ps1` 한 줄이고, App Store에 아직 없는 버전으로 강제하면 아무도 앱을 못 쓰게 되므로 스크립트가 App Store 공개 버전을 확인해 막습니다.
