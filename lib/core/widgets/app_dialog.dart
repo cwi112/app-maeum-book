@@ -36,6 +36,28 @@ abstract final class AppDialog {
     return result ?? false;
   }
 
+  /// 제목 · 내용 · [확인] 버튼만 있는 알림 창. 확인을 누르면 true, 안드로이드 뒤로 가기로 닫으면 false.
+  /// 바깥을 눌러도 닫히지 않고, 내용이 길면 창 안에서 스크롤된다.
+  static Future<bool> notice(BuildContext context, {required String title, required String message}) async {
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => _AppAlertDialog(
+        title: title,
+        titleTestId: TestIds.noticeTitle,
+        content: SingleChildScrollView(
+          child: AppText.body(message, color: AppColors.textSecondary).testId(TestIds.noticeContent),
+        ),
+        confirmLabel: '확인',
+        confirmTestId: TestIds.noticeConfirm,
+        cancelLabel: null,
+        isDestructive: false,
+        onConfirm: () => Navigator.of(context).pop(true),
+      ),
+    );
+    return result ?? false;
+  }
+
   /// 글자 하나를 입력받는 창. 확인을 누르면 입력한 글자(앞뒤 공백 제거), 취소하면 null.
   ///
   /// ```dart
@@ -60,7 +82,7 @@ abstract final class AppDialog {
   );
 }
 
-/// 확인 창 공통 모양 (흰 배경, 둥근 모서리, 취소/확인 버튼)
+/// 확인 창 공통 모양 (흰 배경, 둥근 모서리, 취소/확인 버튼). [cancelLabel]이 null이면 확인 버튼만 있다.
 class _AppAlertDialog extends StatelessWidget {
   const _AppAlertDialog({
     required this.title,
@@ -69,34 +91,42 @@ class _AppAlertDialog extends StatelessWidget {
     required this.cancelLabel,
     required this.isDestructive,
     required this.onConfirm,
+    this.titleTestId,
+    this.confirmTestId = TestIds.dialogConfirm,
   });
 
   final String title;
+  final String? titleTestId;
+  final String confirmTestId;
   final Widget? content;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
   final VoidCallback? onConfirm;
 
   @override
   Widget build(BuildContext context) {
+    final titleText = AppText.title(title);
+    final titleTestId = this.titleTestId;
+    final cancelLabel = this.cancelLabel;
     return AlertDialog(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-      title: AppText.title(title),
+      title: titleTestId == null ? titleText : titleText.testId(titleTestId),
       content: content,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
-          child: Text(cancelLabel),
-        ).testId(TestIds.dialogCancel),
+        if (cancelLabel != null)
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+            child: Text(cancelLabel),
+          ).testId(TestIds.dialogCancel),
         FilledButton(
           onPressed: onConfirm,
           style: isDestructive ? FilledButton.styleFrom(backgroundColor: AppColors.error) : null,
           child: Text(confirmLabel),
-        ).testId(TestIds.dialogConfirm),
+        ).testId(confirmTestId),
       ],
     );
   }

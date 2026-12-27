@@ -15,6 +15,7 @@ import 'package:maeum_book/data/repositories/event_photo_repository.dart';
 import 'package:maeum_book/data/repositories/event_repository.dart';
 import 'package:maeum_book/data/repositories/event_type_repository.dart';
 import 'package:maeum_book/data/repositories/ledger_repository.dart';
+import 'package:maeum_book/data/repositories/notice_repository.dart';
 import 'package:maeum_book/data/repositories/sample_mode.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
@@ -148,6 +149,9 @@ final eventRepositoryProvider = Provider<EventRepository>(
 final appUpdateRepositoryProvider = Provider<AppUpdateRepository>(
   (ref) => AppUpdateRepository(versionUrl: AppDefine.versionCheckUrl),
 );
+
+/// 공지 Repository. 로그인 여부와 상관없이 읽는다. 테스트에서는 가짜로 바꿔 끼운다.
+final noticeRepositoryProvider = Provider<NoticeRepository>((ref) => NoticeRepository(Supabase.instance.client));
 
 /// 로그인 Repository. 테스트에서는 가짜로 바꿔 끼운다. (main.dart에서 Supabase.initialize를 먼저 해야 한다)
 final authRepositoryProvider = Provider<AuthRepository>((ref) => SupabaseAuthRepository(Supabase.instance.client));

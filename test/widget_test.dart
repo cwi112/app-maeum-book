@@ -16,6 +16,7 @@ import 'package:maeum_book/core/theme/app_theme.dart';
 import 'package:maeum_book/data/data.dart';
 import 'package:maeum_book/data/database/app_database.dart' show EventPhotosCompanion;
 import 'package:maeum_book/ui/login/auth_session_watcher.dart';
+import 'package:maeum_book/ui/notice/notice_view_model.dart';
 import 'package:maeum_book/ui/update/update_gate_view_model.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,6 +24,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fakes/fake_app_update_repository.dart';
 import 'fakes/fake_auth_repository.dart';
 import 'fakes/fake_export_file_service.dart';
+import 'fakes/fake_notice_repository.dart';
 import 'fakes/fake_photo_picker.dart';
 import 'fakes/fake_remote_ledger_store.dart';
 
@@ -37,6 +39,7 @@ void main() {
   late Directory photoRoot; // 사진 폴더 (테스트마다 새 임시 폴더)
   late FakePhotoPicker photoPicker;
   late FakeAppUpdateRepository updateRepository; // 앱을 켤 때 업데이트 확인 (인터넷 없이)
+  late FakeNoticeRepository noticeRepository; // 메인 화면 공지 (인터넷 없이)
 
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
@@ -57,6 +60,7 @@ void main() {
     });
     photoPicker = FakePhotoPicker();
     updateRepository = FakeAppUpdateRepository();
+    noticeRepository = FakeNoticeRepository();
   });
 
   // 로딩 중에는 스피너가 계속 돌아서 pumpAndSettle이 끝나지 않는다.
@@ -69,8 +73,11 @@ void main() {
   }
 
   /// [guest]: true면 "로그인 없이 시작하기"를 이미 고른 상태(기존 테스트들), false면 첫 실행(시작 화면부터).
-  Future<void> pumpApp(WidgetTester tester, {bool guest = true}) async {
-    SharedPreferences.setMockInitialValues({if (guest) 'guest_mode': true});
+  Future<void> pumpApp(WidgetTester tester, {bool guest = true, List<String>? confirmedNotices}) async {
+    SharedPreferences.setMockInitialValues({
+      if (guest) 'guest_mode': true,
+      NoticeViewModel.confirmedIdsKey: ?confirmedNotices,
+    });
     prefs = await SharedPreferences.getInstance();
     // 기본 테스트 화면(800x600)은 폼이 잘려서, 실제 휴대폰 크기(1080x2400)로 맞춘다.
     tester.view.physicalSize = const Size(1080, 2400);
@@ -90,6 +97,7 @@ void main() {
           photoPickerProvider.overrideWithValue(photoPicker),
           photoProcessorProvider.overrideWithValue(const FakePhotoProcessor()),
           appUpdateRepositoryProvider.overrideWithValue(updateRepository),
+          noticeRepositoryProvider.overrideWithValue(noticeRepository),
         ],
         child: const App(),
       ),
@@ -1117,6 +1125,78 @@ void main() {
     await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.updateLater));
     expect(find.text('새 버전이 나왔어요'), findsNothing);
     expect(prefs.getString(UpdateGateViewModel.skippedVersionKey), '9.0.0');
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 메인 화면에 제목 · 내용 · 확인만 뜨고, 확인하면 닫히고 그 공지를 기억한다', (tester) async {
+    noticeRepository.notice = const AppNotice(id: 7, title: '점검 안내', content: '새벽 2시에 점검해요');
+    await pumpApp(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+    expect(find.text('새벽 2시에 점검해요'), findsOneWidget);
+    expect(find.text('취소'), findsNothing);
+
+    // 창 바깥을 눌러도 닫히지 않는다
+    await tester.tapAt(const Offset(5, 5));
+    await settle(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    expect(find.text('점검 안내'), findsNothing);
+    expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['7']);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 이미 확인한 공지는 다시 뜨지 않고, 새 공지는 뜬다', (tester) async {
+    noticeRepository.notice = const AppNotice(id: 7, title: '지난 공지', content: '내용');
+    await pumpApp(tester, confirmedNotices: ['7']);
+    expect(find.text('지난 공지'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox.shrink()); // 앱을 껐다가
+    noticeRepository.notice = const AppNotice(id: 8, title: '새 공지', content: '내용');
+    await pumpApp(tester, confirmedNotices: ['7']); // 다시 켠다
+    expect(find.text('새 공지'), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 시작(로그인) 화면에서는 뜨지 않고, 메인 화면에 들어가면 뜬다', (tester) async {
+    noticeRepository.notice = const AppNotice(id: 1, title: '점검 안내', content: '내용');
+    await pumpApp(tester, guest: false);
+    expect(find.text('점검 안내'), findsNothing);
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.loginGuest));
+    await settle(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 업데이트 안내가 있으면 그 창을 닫은 뒤에 쓸 수 있다', (tester) async {
+    updateRepository.prompt = const AppUpdatePrompt(
+      isRequired: false,
+      version: '9.0.0',
+      url: 'https://example.invalid',
+    );
+    noticeRepository.notice = const AppNotice(id: 1, title: '점검 안내', content: '내용');
+    await pumpApp(tester);
+    expect(find.text('새 버전이 나왔어요'), findsOneWidget);
+    expect(find.text('점검 안내'), findsNothing);
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.updateLater));
+    await settle(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 아주 긴 내용도 넘치지 않고 확인 버튼을 누를 수 있다', (tester) async {
+    noticeRepository.notice = AppNotice(id: 1, title: '긴 제목 ' * 8, content: '아주 긴 공지 내용이에요.\n' * 65);
+    await pumpApp(tester);
+    expect(tester.takeException(), isNull);
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['1']);
 
     await closeApp(tester);
   });

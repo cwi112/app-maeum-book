@@ -153,3 +153,5 @@ fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 
 ## 출시 후: 업데이트 안내 창
 
 스토어에 공개된 뒤 옛 버전 사용자에게 업데이트 창을 띄우려면 `.\scripts\update-popup.ps1 recommend <버전>`(권장) 또는 `force <버전>`(강제). 릴리스 스크립트는 이 값을 건드리지 않는다. 자세한 내용은 [UPDATE_POPUP.md](UPDATE_POPUP.md)
+
+점검 · 소식 같은 공지는 Supabase `notices` 표에 한 줄 넣어 띄운다. (배포 필요 없음) 자세한 내용은 [NOTICE_POPUP.md](NOTICE_POPUP.md)

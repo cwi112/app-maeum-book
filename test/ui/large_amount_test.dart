@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../fakes/fake_auth_repository.dart';
+import '../fakes/fake_notice_repository.dart';
 import '../fakes/fake_remote_ledger_store.dart';
 
 /// 금액이 아주 클 때(한 건 최대 1억, 합계 수십억) 좁은 화면 · 큰 글씨에서도 화면이 겹치거나 넘치지 않는지 확인한다.
@@ -59,6 +60,7 @@ void main() {
           serverStoreProvider.overrideWithValue(FakeRemoteLedgerStore()),
           authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
           sharedPreferencesProvider.overrideWithValue(prefs),
+          noticeRepositoryProvider.overrideWithValue(FakeNoticeRepository()),
           isOnlineProvider.overrideWith((ref) => Stream.value(true)),
         ],
       );

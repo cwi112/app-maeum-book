@@ -1,5 +1,6 @@
 import 'package:maeum_book/core/core.dart';
 import 'package:maeum_book/data/data.dart';
+import 'package:maeum_book/ui/notice/notice_gate.dart';
 
 /// 하단 탭(보내요 / 받아요 / 통계 / 설정)을 가진 메인 틀.
 ///
@@ -47,19 +48,22 @@ class MainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: navigationShell,
-      // 샘플 둘러보기 중이면 탭 바로 위에 안내 띠를 보여준다. (어느 탭에서든 지금 보는 게 샘플임을 알 수 있게)
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const _SampleTourBanner(),
-          NavigationBar(
-            selectedIndex: navigationShell.currentIndex,
-            onDestinationSelected: _onTap,
-            destinations: [for (var i = 0; i < _tabs.length; i++) _destination(context, i)],
-          ),
-        ],
+    // NoticeGate: 서버에 켜 둔 공지가 있으면 이 화면 위에 공지 창을 띄운다.
+    return NoticeGate(
+      child: Scaffold(
+        body: navigationShell,
+        // 샘플 둘러보기 중이면 탭 바로 위에 안내 띠를 보여준다. (어느 탭에서든 지금 보는 게 샘플임을 알 수 있게)
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _SampleTourBanner(),
+            NavigationBar(
+              selectedIndex: navigationShell.currentIndex,
+              onDestinationSelected: _onTap,
+              destinations: [for (var i = 0; i < _tabs.length; i++) _destination(context, i)],
+            ),
+          ],
+        ),
       ),
     );
   }
