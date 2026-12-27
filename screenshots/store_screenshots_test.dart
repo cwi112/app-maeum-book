@@ -30,6 +30,7 @@ import 'package:maeum_book/router/app_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/fakes/fake_auth_repository.dart';
+import '../test/fakes/fake_notice_repository.dart';
 import '../test/fakes/fake_remote_ledger_store.dart';
 
 /// 스토어 규격 하나
@@ -308,6 +309,7 @@ void main() {
             serverStoreProvider.overrideWithValue(FakeRemoteLedgerStore()),
             authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
             sharedPreferencesProvider.overrideWithValue(prefs),
+            noticeRepositoryProvider.overrideWithValue(FakeNoticeRepository()), // 공지 창이 스크린샷에 찍히지 않게
             isOnlineProvider.overrideWith((ref) => Stream.value(true)),
             photoRootProvider.overrideWithValue(() async => photoRoot),
           ],

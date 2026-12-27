@@ -96,6 +96,11 @@ abstract final class TestIds {
   static const String updateGo = 'update_go';
   static const String updateLater = 'update_later';
 
+  // ── 공지 팝업 (메인 화면) ──────────────
+  static const String noticeTitle = 'notice_title';
+  static const String noticeContent = 'notice_content';
+  static const String noticeConfirm = 'notice_confirm';
+
   // ── 검색·필터 ──────────────────────────
   /// 검색창·필터 버튼: ledger_search_sent / ledger_filter_sent
   static String ledgerSearch(Enum direction) => 'ledger_search_${direction.name}';

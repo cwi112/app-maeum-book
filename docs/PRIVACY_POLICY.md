@@ -38,7 +38,7 @@
 
 | 서비스 | 하는 일 |
 |---|---|
-| Supabase | 로그인 처리, 장부 · 사진 저장 |
+| Supabase | 로그인 처리, 장부 · 사진 저장, 공지 보여 주기 |
 | 카카오 | 카카오 로그인 |
 | Apple | Apple로 로그인 |
 | Google Firebase (Crashlytics · Analytics) | 앱 오류 기록, 앱 사용 통계 |

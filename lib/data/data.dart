@@ -24,6 +24,7 @@ export 'repositories/event_repository.dart';
 export 'repositories/event_type_repository.dart';
 export 'repositories/guest_mode.dart';
 export 'repositories/ledger_repository.dart';
+export 'repositories/notice_repository.dart';
 export 'repositories/sample_mode.dart';
 export 'repositories/theme_mode.dart';
 export 'seed/sample_data.dart';

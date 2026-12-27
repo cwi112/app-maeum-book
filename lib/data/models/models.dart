@@ -4,6 +4,7 @@
 /// `app_database.dart`에서 함께 export 한다.
 library;
 
+export 'app_notice.dart';
 export 'app_update_info.dart';
 export 'app_user.dart';
 export 'auth_failure.dart';
