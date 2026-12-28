@@ -1,22 +1,28 @@
 [
   {
     "language": "ko",
-    "text": "1.2.10 · 설정 화면 정리
+    "text": "1.2.11 · 공지와 업데이트 안내
 
-[달라졌어요]
-• 아직 준비 중인 알림 · 백업 항목을 설정에서 숨겼어요
-• 로그인 화면 안내 문구를 지금 기능에 맞게 고쳤어요
+[새로 생겼어요]
+• 점검 일정 같은 소식을 메인 화면에서 알려 드려요
+• 새 버전이 나오면 앱을 켤 때 알려 드려요
 
-[이렇게 써 봐 주세요]
-1. 설정 화면에 준비 중 항목이 없는지 확인
-2. 로그아웃 후 로그인 화면 문구 확인"
+[고쳤어요]
+• 로그인하지 않고 쓸 때 추가한 사진이 바로 보이지 않던 문제
+• 월말에 최근 3개월로 찾으면 일부 기록이 빠질 수 있던 문제
+• 통계 카드 제목이 잘려 보이던 문제"
   },
   {
     "language": "en-US",
-    "text": "1.2.10 · Settings cleanup
+    "text": "1.2.11 · Notices and update alerts
 
-[IMPROVED]
-• Hid features that are not ready yet (notifications, backup)
-• Updated the sign-in screen message"
+[NEW]
+• Service news now appears on the main screen
+• The app lets you know when a new version is available
+
+[FIXED]
+• Photos added without signing in did not appear right away
+• The last 3 months filter could miss some records at the end of a month
+• Some card titles on the statistics screen were cut off"
   }
 ]
