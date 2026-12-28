@@ -134,7 +134,7 @@ fvm flutter test screenshots/store_screenshots_test.dart --update-goldens
 fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 — App Store가 알파 있는 스크린샷을 거부
 ```
 
-새로 만든 뒤에는 `C:Usersdnjsdworkspace_sharedprojectsmaeum_bookstore`에도 복사해 보관한다.
+새로 만든 뒤에는 `C:\Users\dnjsd\workspace\_shared\projects\app-maeum-book\store`에도 복사해 보관한다.
 
 | 폴더 | 크기 | 올리는 곳 |
 | --- | --- | --- |
