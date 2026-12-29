@@ -11,39 +11,29 @@ class SwipeAction {
     required this.label,
     required this.icon,
     required this.color,
-    required this.pressedColor,
     required this.onPressed,
     this.testId,
   });
 
-  /// 삭제 버튼 기본 모양 (장밋빛, 누르면 진하게)
+  /// 삭제 버튼 기본 모양 (장밋빛)
   SwipeAction.delete({required VoidCallback onPressed, String? testId})
     : this(
         label: '삭제',
         icon: Icons.delete_outline_rounded,
         color: AppColors.deleteAction,
-        pressedColor: AppColors.deleteActionPressed,
         onPressed: onPressed,
         testId: testId,
       );
 
-  /// 수정 버튼 기본 모양 (꿀색, 누르면 진하게)
+  /// 수정 버튼 기본 모양 (꿀색)
   SwipeAction.edit({required VoidCallback onPressed, String? testId})
-    : this(
-        label: '수정',
-        icon: Icons.edit_outlined,
-        color: AppColors.editAction,
-        pressedColor: AppColors.editActionPressed,
-        onPressed: onPressed,
-        testId: testId,
-      );
+    : this(label: '수정', icon: Icons.edit_outlined, color: AppColors.editAction, onPressed: onPressed, testId: testId);
 
   final String label;
   final IconData icon;
 
-  /// 평소 배경색 / 누르고 있을 때 배경색
+  /// 배경색
   final Color color;
-  final Color pressedColor;
   final VoidCallback onPressed;
   final String? testId;
 }
@@ -89,7 +79,7 @@ class SwipeActionTile extends StatelessWidget {
   }
 }
 
-/// 밀어서 나온 버튼. 누르고 있는 동안 배경이 [SwipeAction.pressedColor]로 바뀐다.
+/// 밀어서 나온 버튼.
 class _SwipeActionButton extends StatelessWidget {
   const _SwipeActionButton({required this.action});
 
@@ -100,9 +90,6 @@ class _SwipeActionButton extends StatelessWidget {
     final button = Material(
       color: action.color,
       child: InkWell(
-        // 누르는 동안의 색(highlight)과 물결(splash)을 버튼 색에 맞춘다.
-        highlightColor: action.pressedColor,
-        splashColor: action.pressedColor,
         onTap: () {
           Slidable.of(context)?.close();
           action.onPressed();

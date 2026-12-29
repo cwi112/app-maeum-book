@@ -13,6 +13,11 @@ class AppTheme {
   static ThemeData get light => of(AppPalette.light);
   static ThemeData get dark => of(AppPalette.dark);
 
+  /// 버튼을 누르고 있을 때 색이 바뀌지 않게 한다. (누름 외의 상태는 기본값 그대로)
+  static final _noPressColor = WidgetStateProperty.resolveWith<Color?>(
+    (states) => states.contains(WidgetState.pressed) ? Colors.transparent : null,
+  );
+
   /// 화면 모드 [p]의 색으로 테마를 만든다.
   static ThemeData of(AppPalette p) {
     final colorScheme = ColorScheme.fromSeed(
@@ -55,6 +60,7 @@ class AppTheme {
         backgroundColor: p.surface,
         surfaceTintColor: Colors.transparent,
         indicatorColor: p.primaryLight,
+        overlayColor: _noPressColor,
         height: 68,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(color: states.contains(WidgetState.selected) ? p.primary : p.textHint),
@@ -70,8 +76,7 @@ class AppTheme {
       // 카드: 흰 바탕, 둥근 모서리, 그림자 대신 옅은 테두리
       cardTheme: CardThemeData(
         color: p.surface,
-        // 카드 안의 목록 줄 · 버튼을 누를 때 물결(splash) · 눌림 색(highlight)이 카드의 둥근 모서리 밖으로
-        // 네모나게 삐져나오지 않도록, 카드 모양대로 잘라서 그린다. (설정 · 경조사 종류 관리 등 모든 Card)
+        // 카드 안의 내용이 둥근 모서리 밖으로 삐져나오지 않도록, 카드 모양대로 잘라서 그린다.
         clipBehavior: Clip.antiAlias,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -89,7 +94,7 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           textStyle: textTheme.labelLarge,
-        ),
+        ).copyWith(overlayColor: _noPressColor),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
@@ -98,11 +103,17 @@ class AppTheme {
           side: BorderSide(color: p.primary),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.md)),
           textStyle: textTheme.labelLarge,
-        ),
+        ).copyWith(overlayColor: _noPressColor),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: p.primary, textStyle: textTheme.labelLarge),
+        style: TextButton.styleFrom(
+          foregroundColor: p.primary,
+          textStyle: textTheme.labelLarge,
+        ).copyWith(overlayColor: _noPressColor),
       ),
+      iconButtonTheme: IconButtonThemeData(style: ButtonStyle(overlayColor: _noPressColor)),
+      checkboxTheme: CheckboxThemeData(overlayColor: _noPressColor),
+      datePickerTheme: DatePickerThemeData(dayOverlayColor: _noPressColor, yearOverlayColor: _noPressColor),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: p.primary,
         foregroundColor: Colors.white,
@@ -148,7 +159,7 @@ class AppTheme {
           foregroundColor: p.textSecondary,
           side: BorderSide(color: p.divider),
           textStyle: AppTextStyles.labelBase,
-        ),
+        ).copyWith(overlayColor: _noPressColor),
       ),
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
@@ -163,9 +174,11 @@ class AppTheme {
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
-      // 눌렀을 때 효과(물결·강조) 색. 앱 전체 InkWell·ListTile·버튼에 공통으로 적용된다.
-      splashColor: p.pressedOverlay,
-      highlightColor: p.pressedOverlay,
+      // 눌렀을 때 물결 · 눌림 색을 보이지 않는다. 앱 전체 InkWell · ListTile · 칩에 공통으로 적용된다.
+      // (버튼 · 하단 탭은 이 값을 쓰지 않아서 위에서 _noPressColor로 따로 끈다)
+      splashFactory: NoSplash.splashFactory,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
     );
   }
 }

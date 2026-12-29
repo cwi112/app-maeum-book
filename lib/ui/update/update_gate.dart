@@ -103,7 +103,10 @@ class _UpdatePromptView extends StatelessWidget {
                     if (onLater != null)
                       TextButton(
                         onPressed: onLater,
-                        style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.textSecondary,
+                          overlayColor: Colors.transparent,
+                        ),
                         child: const Text('나중에'),
                       ).testId(TestIds.updateLater),
                   ],

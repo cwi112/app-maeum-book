@@ -28,22 +28,14 @@ class MainView extends StatelessWidget {
 
   /// 탭 하나.
   /// - `tooltip: ''`: 길게 눌렀을 때 뜨는 툴팁 끄기 (빈 문자열이면 Flutter가 툴팁을 그리지 않음)
-  /// - 이미 선택된 탭은 눌러도 물결(splash) · 눌림 색(highlight)이 보이지 않게 효과 색을 투명으로 한다.
-  ///   탭 바는 "선택됨" 상태로 효과 색을 고를 수 없지만, 각 탭이 바로 위의 [NavigationBarTheme]에서 효과 색을 읽기 때문에
-  ///   선택된 탭만 테마로 감싸 투명색을 준다. (물결 · 눌림 색 모두 이 overlayColor를 쓴다)
-  Widget _destination(BuildContext context, int index) {
+  Widget _destination(int index) {
     final (icon, selectedIcon, label, testId) = _tabs[index];
-    final destination = NavigationDestination(
+    return NavigationDestination(
       icon: Icon(icon),
       selectedIcon: Icon(selectedIcon),
       label: label,
       tooltip: '',
     ).testId(testId);
-    if (index != navigationShell.currentIndex) return destination;
-    return NavigationBarTheme(
-      data: NavigationBarTheme.of(context).copyWith(overlayColor: const WidgetStatePropertyAll(Colors.transparent)),
-      child: destination,
-    );
   }
 
   @override
@@ -60,7 +52,7 @@ class MainView extends StatelessWidget {
             NavigationBar(
               selectedIndex: navigationShell.currentIndex,
               onDestinationSelected: _onTap,
-              destinations: [for (var i = 0; i < _tabs.length; i++) _destination(context, i)],
+              destinations: [for (var i = 0; i < _tabs.length; i++) _destination(i)],
             ),
           ],
         ),

@@ -107,7 +107,7 @@ class _AppAlertDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary),
+          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, overlayColor: Colors.transparent),
           child: Text(cancelLabel),
         ).testId(TestIds.dialogCancel),
         FilledButton(
@@ -143,8 +143,12 @@ class _NoticeDialogState extends State<_NoticeDialog> {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
       title: AppText.title(widget.title).testId(TestIds.noticeTitle),
-      content: SingleChildScrollView(
-        child: AppText.body(widget.message, color: AppColors.textSecondary).testId(TestIds.noticeContent),
+      // 글이 짧아도 창 너비가 줄어들지 않게 한다. (휴대폰은 화면에 맞게, 아이패드는 400까지)
+      content: SizedBox(
+        width: 400,
+        child: SingleChildScrollView(
+          child: AppText.body(widget.message, color: AppColors.textSecondary).testId(TestIds.noticeContent),
+        ),
       ),
       actions: [
         Column(
