@@ -31,7 +31,15 @@ if (git status --porcelain) { throw "커밋하지 않은 변경이 있습니다.
 $notesPath = Join-Path (Get-Location) 'release_notes.json'
 if (Test-Path $notesPath) {
     $notes = [IO.File]::ReadAllText($notesPath)
-    $null = $notes | ConvertFrom-Json  # JSON 형식이 깨졌으면 여기서 멈춤
+    $parsed = $notes | ConvertFrom-Json  # JSON 형식이 깨졌으면 여기서 멈춤
+    # PowerShell은 따옴표 안의 진짜 줄 바꿈을 봐주지만, Codemagic은 파일을 통째로 무시한다. (1.2.9 ~ 1.2.13에서 문구가 안 올라간 원인)
+    if ($notes -match '"(?:[^"\\\x00-\x1f]|\\.)*[\x00-\x1f](?:[^"\\]|\\.)*"\s*[,}\]:]' ) {
+        throw 'release_notes.json의 따옴표 안에 진짜 줄 바꿈이 있습니다. 줄 바꿈은 \n 으로 적어 주세요.'
+    }
+    # 지난 버전 문구를 그대로 올리는 실수 막기
+    foreach ($note in $parsed) {
+        if (-not $note.text.StartsWith("$Version ")) { throw "release_notes.json($($note.language))의 문구가 '$Version '으로 시작하지 않습니다. 새 버전 소식으로 바꿔 주세요." }
+    }
     $bad = [regex]::Matches($notes, '[\uD800-\uDBFF][\uDC00-\uDFFF]|[☀-➿]|[<>]') | ForEach-Object { $_.Value } | Select-Object -Unique
     if ($bad) { throw "release_notes.json에 TestFlight가 거부하는 문자가 있습니다: $($bad -join ' ')  (이모지 · < > 를 빼 주세요)" }
 }
