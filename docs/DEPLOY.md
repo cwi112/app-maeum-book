@@ -153,6 +153,17 @@ fvm dart run tool/flatten_store_assets.dart   # 투명도(알파) 채널 제거 
 - 소개 문구 · 순서는 `screenshots/store_screenshots_test.dart`의 `_shots`에서 바꾼다.
 - TestFlight 자체는 스크린샷이 필요 없다. (App Store 출시 · Play 출시 때 필요)
 
+## 기능별 기획 · 디자인 페이지
+
+기능마다 규칙과 실제 앱 화면(상태별)을 모은 HTML 파일 하나를 만든다. 약 1분 걸린다.
+
+```powershell
+fvm dart run tool/build_feature_spec.dart ..\_shared\projects\app-maeum-book\spec\maeum_book_feature_spec_v01.html
+```
+
+- 글과 화면 상태는 `screenshots/feature_spec/features.dart`에서 고친다. 앱의 문구 · 규칙을 바꾸면 같이 고친다.
+- 다시 만들 때는 파일 이름 끝의 번호를 올린다. (`_v02`, `_v03`) 용량이 커서 Git에는 올리지 않는다.
+
 ## 출시 후: 업데이트 안내 창
 
 스토어에 공개된 뒤 옛 버전 사용자에게 업데이트 창을 띄우려면 `.\scripts\update-popup.ps1 recommend <버전>`(권장) 또는 `force <버전>`(강제). 릴리스 스크립트는 이 값을 건드리지 않는다. 자세한 내용은 [UPDATE_POPUP.md](UPDATE_POPUP.md)
