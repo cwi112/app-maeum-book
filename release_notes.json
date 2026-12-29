@@ -1,10 +1,11 @@
 [
   {
     "language": "ko",
-    "text": "1.2.11 · 공지와 업데이트 안내
+    "text": "1.2.12 · 공지사항과 업데이트 안내
 
 [새로 생겼어요]
 • 점검 일정 같은 소식을 메인 화면에서 알려 드려요
+• 설정 › 공지사항에서 지난 공지를 다시 볼 수 있어요
 • 새 버전이 나오면 앱을 켤 때 알려 드려요
 
 [고쳤어요]
@@ -14,10 +15,11 @@
   },
   {
     "language": "en-US",
-    "text": "1.2.11 · Notices and update alerts
+    "text": "1.2.12 · Notices and update alerts
 
 [NEW]
 • Service news now appears on the main screen
+• See past notices anytime in Settings › Notices
 • The app lets you know when a new version is available
 
 [FIXED]
