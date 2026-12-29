@@ -109,7 +109,7 @@ lib/
    ├─ main/              # 하단 탭
    ├─ login/             # 로그인
    ├─ update/            # 업데이트 안내 창
-   ├─ notice/            # 공지 창 (사용법: NOTICE_POPUP.md)
+   ├─ notice/            # 공지 창 · 공지사항 목록 (사용법: NOTICE_POPUP.md)
    ├─ ledger/            # 보내요 (기록 목록, 검색·필터)
    ├─ event/             # 받아요 (행사 목록, 행사 상세, 행사 만들기)
    ├─ event_type/        # 경조사 종류 관리

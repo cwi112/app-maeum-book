@@ -58,9 +58,14 @@ class _NoticeGateState extends ConsumerState<NoticeGate> {
 
     _isShowing = true;
     final viewModel = ref.read(noticeViewModelProvider.notifier);
-    final confirmed = await AppDialog.notice(context, title: notice.title, message: notice.content);
+    final result = await AppDialog.notice(
+      context,
+      title: notice.title,
+      message: notice.content,
+      checkLabel: notice.canSnooze ? '3일 동안 보지 않기' : null,
+    );
     _isShowing = false;
-    await viewModel.close(notice, confirmed: confirmed);
+    await viewModel.close(notice, confirmed: result.confirmed, snooze: result.checked);
   }
 
   @override

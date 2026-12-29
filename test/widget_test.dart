@@ -73,10 +73,16 @@ void main() {
   }
 
   /// [guest]: true면 "로그인 없이 시작하기"를 이미 고른 상태(기존 테스트들), false면 첫 실행(시작 화면부터).
-  Future<void> pumpApp(WidgetTester tester, {bool guest = true, List<String>? confirmedNotices}) async {
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    bool guest = true,
+    List<String>? confirmedNotices,
+    Map<String, Object> savedValues = const {},
+  }) async {
     SharedPreferences.setMockInitialValues({
       if (guest) 'guest_mode': true,
       NoticeViewModel.confirmedIdsKey: ?confirmedNotices,
+      ...savedValues,
     });
     prefs = await SharedPreferences.getInstance();
     // 기본 테스트 화면(800x600)은 폼이 잘려서, 실제 휴대폰 크기(1080x2400)로 맞춘다.
@@ -154,6 +160,8 @@ void main() {
     await tester.tap(find.bySemanticsIdentifier(TestIds.tabSettings));
     await settle(tester);
     await tester.scrollUntilVisible(find.bySemanticsIdentifier(TestIds.settingsPrivacyPolicy), 200);
+    await tester.ensureVisible(find.bySemanticsIdentifier(TestIds.settingsPrivacyPolicy)); // 화면 아래에 걸쳐 있으면 끝까지 올린다
+    await tester.pump();
     await tester.tap(find.bySemanticsIdentifier(TestIds.settingsPrivacyPolicy));
     await settle(tester);
     await tester.pumpAndSettle();
@@ -1129,8 +1137,16 @@ void main() {
     await closeApp(tester);
   });
 
+  /// 설정 › 공지사항을 연다.
+  Future<void> openNotices(WidgetTester tester) async {
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.tabSettings));
+    await tester.ensureVisible(find.bySemanticsIdentifier(TestIds.settingsNotices));
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.settingsNotices));
+    await settle(tester);
+  }
+
   testWidgets('공지: 메인 화면에 제목 · 내용 · 확인만 뜨고, 확인하면 닫히고 그 공지를 기억한다', (tester) async {
-    noticeRepository.notice = const AppNotice(id: 7, title: '점검 안내', content: '새벽 2시에 점검해요');
+    noticeRepository.notice = AppNotice(startDate: DateTime(2027, 1, 4), id: 7, title: '점검 안내', content: '새벽 2시에 점검해요');
     await pumpApp(tester);
     expect(find.text('점검 안내'), findsOneWidget);
     expect(find.text('새벽 2시에 점검해요'), findsOneWidget);
@@ -1149,12 +1165,12 @@ void main() {
   });
 
   testWidgets('공지: 이미 확인한 공지는 다시 뜨지 않고, 새 공지는 뜬다', (tester) async {
-    noticeRepository.notice = const AppNotice(id: 7, title: '지난 공지', content: '내용');
+    noticeRepository.notice = AppNotice(startDate: DateTime(2027, 1, 4), id: 7, title: '지난 공지', content: '내용');
     await pumpApp(tester, confirmedNotices: ['7']);
     expect(find.text('지난 공지'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink()); // 앱을 껐다가
-    noticeRepository.notice = const AppNotice(id: 8, title: '새 공지', content: '내용');
+    noticeRepository.notice = AppNotice(startDate: DateTime(2027, 1, 4), id: 8, title: '새 공지', content: '내용');
     await pumpApp(tester, confirmedNotices: ['7']); // 다시 켠다
     expect(find.text('새 공지'), findsOneWidget);
 
@@ -1162,7 +1178,7 @@ void main() {
   });
 
   testWidgets('공지: 시작(로그인) 화면에서는 뜨지 않고, 메인 화면에 들어가면 뜬다', (tester) async {
-    noticeRepository.notice = const AppNotice(id: 1, title: '점검 안내', content: '내용');
+    noticeRepository.notice = AppNotice(startDate: DateTime(2027, 1, 4), id: 1, title: '점검 안내', content: '내용');
     await pumpApp(tester, guest: false);
     expect(find.text('점검 안내'), findsNothing);
 
@@ -1179,7 +1195,7 @@ void main() {
       version: '9.0.0',
       url: 'https://example.invalid',
     );
-    noticeRepository.notice = const AppNotice(id: 1, title: '점검 안내', content: '내용');
+    noticeRepository.notice = AppNotice(startDate: DateTime(2027, 1, 4), id: 1, title: '점검 안내', content: '내용');
     await pumpApp(tester);
     expect(find.text('새 버전이 나왔어요'), findsOneWidget);
     expect(find.text('점검 안내'), findsNothing);
@@ -1192,11 +1208,105 @@ void main() {
   });
 
   testWidgets('공지: 아주 긴 내용도 넘치지 않고 확인 버튼을 누를 수 있다', (tester) async {
-    noticeRepository.notice = AppNotice(id: 1, title: '긴 제목 ' * 8, content: '아주 긴 공지 내용이에요.\n' * 65);
+    noticeRepository.notice = AppNotice(
+      startDate: DateTime(2027, 1, 4),
+      id: 1,
+      title: '긴 제목 ' * 8,
+      content: '아주 긴 공지 내용이에요.\n' * 65,
+    );
     await pumpApp(tester);
     expect(tester.takeException(), isNull);
     await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
     expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['1']);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 3일 동안 보지 않기를 켠 공지는 체크하고 확인하면 3일 동안만 숨긴다', (tester) async {
+    noticeRepository.notice = AppNotice(
+      id: 9,
+      title: '이벤트 안내',
+      content: '내용',
+      startDate: DateTime(2027, 1, 4),
+      canSnooze: true,
+    );
+    await pumpApp(tester);
+    await tapAndSettle(tester, find.text('3일 동안 보지 않기')); // 글자를 눌러도 체크된다
+    final before = DateTime.now();
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    expect(find.text('이벤트 안내'), findsNothing);
+    expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), isNull); // 영영 숨기지는 않는다
+    final until = prefs.getInt(NoticeViewModel.snoozedUntilKey(9))!;
+    expect(until - before.millisecondsSinceEpoch, closeTo(const Duration(days: 3).inMilliseconds, 60000));
+
+    // 3일이 지나기 전에 다시 켜면 안 뜬다
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpApp(tester, savedValues: {NoticeViewModel.snoozedUntilKey(9): until});
+    expect(find.text('이벤트 안내'), findsNothing);
+
+    // 3일이 지난 뒤에 켜면 다시 뜬다
+    await tester.pumpWidget(const SizedBox.shrink());
+    final past = DateTime.now().subtract(const Duration(minutes: 1)).millisecondsSinceEpoch;
+    await pumpApp(tester, savedValues: {NoticeViewModel.snoozedUntilKey(9): past});
+    expect(find.text('이벤트 안내'), findsOneWidget);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 3일 동안 보지 않기를 체크하지 않고 확인하면 아무것도 기억하지 않는다 (다시 켜면 뜸)', (tester) async {
+    noticeRepository.notice = AppNotice(
+      id: 9,
+      title: '이벤트 안내',
+      content: '내용',
+      startDate: DateTime(2027, 1, 4),
+      canSnooze: true,
+    );
+    await pumpApp(tester);
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    expect(find.text('이벤트 안내'), findsNothing);
+    expect(prefs.getKeys().where((key) => key.startsWith('notice_')), isEmpty);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 기본 공지에는 3일 동안 보지 않기가 없다', (tester) async {
+    noticeRepository.notice = AppNotice(id: 1, title: '점검 안내', content: '내용', startDate: DateTime(2027, 1, 4));
+    await pumpApp(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+    expect(find.text('3일 동안 보지 않기'), findsNothing);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('설정 › 공지사항: 목록에서 제목을 누르면 내용이 펼쳐진다', (tester) async {
+    noticeRepository.all = [
+      AppNotice(id: 2, title: '점검 안내', content: '새벽 2시에 점검해요', startDate: DateTime(2027, 1, 4)),
+      AppNotice(id: 1, title: '새해 인사', content: '새해 복 많이 받으세요', startDate: DateTime(2027)),
+    ];
+    await pumpApp(tester);
+    await openNotices(tester);
+    expect(find.text('점검 안내'), findsOneWidget);
+    expect(find.text('2027년 1월 4일'), findsOneWidget);
+    expect(find.text('새해 인사'), findsOneWidget);
+    expect(find.text('새벽 2시에 점검해요'), findsNothing);
+
+    await tapAndSettle(tester, find.text('점검 안내'));
+    expect(find.text('새벽 2시에 점검해요'), findsOneWidget);
+    expect(find.text('새해 복 많이 받으세요'), findsNothing);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('설정 › 공지사항: 공지가 없으면 빈 화면, 못 불러오면 다시 시도할 수 있다', (tester) async {
+    noticeRepository.offline = true;
+    await pumpApp(tester);
+    await openNotices(tester);
+    expect(find.text('공지를 불러오지 못했어요'), findsOneWidget);
+
+    noticeRepository.offline = false;
+    await tapAndSettle(tester, find.text('다시 시도'));
+    await settle(tester);
+    expect(find.text('아직 공지가 없어요'), findsOneWidget);
 
     await closeApp(tester);
   });

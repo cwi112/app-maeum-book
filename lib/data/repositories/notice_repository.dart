@@ -3,19 +3,45 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// 공지 Repository. 서버(Supabase)의 `notices` 표를 읽기만 한다. (공지 쓰기는 Supabase 대시보드에서)
 ///
-/// 켜져 있는지 · 기간 안인지는 서버의 읽기 규칙(RLS)이 거르므로, 앱은 받은 것을 그대로 띄우면 된다.
+/// 꺼 둔 공지와 시작일 전 공지는 서버의 읽기 규칙(RLS)이 걸러서 앱에 오지 않는다.
 class NoticeRepository {
   const NoticeRepository(this._client);
 
   final SupabaseClient _client;
 
-  /// 지금 띄울 가장 최근 공지. 없거나 읽지 못하면 null. (공지 때문에 앱이 막히거나 오류가 보이지 않게)
-  Future<AppNotice?> fetchLatest() async {
+  static const _columns = 'id, title, content, start_date, snooze_3days';
+
+  /// 공지사항 목록에 보여 줄 최대 개수
+  static const listLimit = 50;
+
+  /// 지금 창으로 띄울 가장 최근 공지. 기간이 끝난 공지는 빼고 찾는다.
+  /// 없거나 읽지 못하면 null. (공지 때문에 앱이 막히거나 오류가 보이지 않게)
+  Future<AppNotice?> fetchPopup() async {
     try {
-      final rows = await _client.from('notices').select('id, title, content').order('id', ascending: false).limit(1);
+      final rows = await _client
+          .from('notices')
+          .select(_columns)
+          .or('end_date.is.null,end_date.gte.${koreanDate(DateTime.now())}')
+          .order('id', ascending: false)
+          .limit(1);
       return rows.isEmpty ? null : AppNotice.fromJson(rows.first);
     } catch (_) {
       return null;
     }
   }
+
+  /// 공지사항 목록: 기간이 끝난 공지까지 최신순. 읽지 못하면 예외. (화면이 "다시 시도"를 보여 준다)
+  Future<List<AppNotice>> fetchAll() async {
+    final rows = await _client
+        .from('notices')
+        .select(_columns)
+        .order('start_date', ascending: false)
+        .order('id', ascending: false)
+        .limit(listLimit);
+    return rows.map(AppNotice.fromJson).toList();
+  }
+
+  /// [now]의 한국 날짜 (예: 2027-01-05). 공지 기간은 휴대폰 시간대와 상관없이 한국 시간 기준이다.
+  static String koreanDate(DateTime now) =>
+      now.toUtc().add(const Duration(hours: 9)).toIso8601String().substring(0, 10);
 }
