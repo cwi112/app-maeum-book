@@ -100,7 +100,7 @@ abstract final class TestIds {
   static const String noticeTitle = 'notice_title';
   static const String noticeContent = 'notice_content';
   static const String noticeConfirm = 'notice_confirm';
-  static const String noticeSnooze = 'notice_snooze'; // "3일 동안 보지 않기" 체크 박스
+  static const String noticeSnooze = 'notice_snooze'; // "3일 동안 보지 않기" 버튼
 
   /// 설정 › 공지사항 목록의 한 줄: notice_item_3
   static String noticeItem(int id) => 'notice_item_$id';

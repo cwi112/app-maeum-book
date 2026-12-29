@@ -3,9 +3,9 @@ import 'package:maeum_book/data/data.dart';
 
 /// 메인 화면에 띄울 공지를 정하는 ViewModel. 상태 = 지금 띄울 공지 (없으면 null)
 ///
-/// | 공지 종류 | 확인만 누름 | "3일 동안 보지 않기" 체크 + 확인 |
+/// | 공지 종류 | "확인" | "3일 동안 보지 않기" |
 /// |---|---|---|
-/// | 기본 | 다시 안 뜸 | (체크 박스 없음) |
+/// | 기본 | 다시 안 뜸 | (버튼 없음) |
 /// | `snooze_3days` 켬 | 앱을 다시 켜면 뜸 | 3일 뒤에 다시 뜸 |
 ///
 /// 공지를 올리고 내리는 방법은 docs/NOTICE_POPUP.md 참고.
@@ -49,19 +49,18 @@ class NoticeViewModel extends BaseViewModel<AppNotice?> {
     return until != null && now.millisecondsSinceEpoch < until;
   }
 
-  /// 공지 창이 닫혔을 때.
-  /// - [confirmed]: "확인"을 눌렀으면 true. 안드로이드 뒤로 가기로 닫았으면 false → 다음에 앱을 켤 때 다시 띄운다.
-  /// - [snooze]: "3일 동안 보지 않기"를 체크했는지
-  Future<void> close(AppNotice notice, {required bool confirmed, required bool snooze}) async {
+  /// 공지 창이 닫혔을 때. [result]에 따라 언제 다시 띄울지 기억한다.
+  /// 버튼을 누르지 않고 닫으면(안드로이드 뒤로 가기) 다음에 앱을 켤 때 다시 띄운다.
+  Future<void> close(AppNotice notice, NoticeResult result) async {
     state = null;
     final prefs = ref.read(sharedPreferencesProvider);
-    if (confirmed && snooze) {
+    if (result == NoticeResult.snoozed) {
       final until = DateTime.now().add(snoozeDuration);
       await prefs.setInt(snoozedUntilKey(notice.id), until.millisecondsSinceEpoch);
       return;
     }
     _closedIds.add(notice.id);
-    if (confirmed && !notice.canSnooze) {
+    if (result == NoticeResult.confirmed && !notice.canSnooze) {
       await prefs.setStringList(confirmedIdsKey, [..._confirmedIds, '${notice.id}']);
     }
   }
