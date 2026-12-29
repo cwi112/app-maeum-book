@@ -203,8 +203,6 @@ class _AnimatedFab extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: fab.onPressed,
-        splashColor: Colors.white24,
-        highlightColor: Colors.white10,
         child: SizedBox(
           height: _size,
           // AnimatedSize: 글자가 접히고 펼쳐질 때 버튼 너비가 부드럽게 바뀐다.

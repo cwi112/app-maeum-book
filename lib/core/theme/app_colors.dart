@@ -39,10 +39,7 @@ class AppColors {
   static Color get kakao => _palette.kakao;
   static Color get kakaoLabel => _palette.kakaoLabel;
   static Color get deleteAction => _palette.deleteAction;
-  static Color get deleteActionPressed => _palette.deleteActionPressed;
   static Color get editAction => _palette.editAction;
-  static Color get editActionPressed => _palette.editActionPressed;
-  static Color get pressedOverlay => _palette.pressedOverlay;
   static Color get loadingDim => _palette.loadingDim;
   static Color get loadingDimSubtext => _palette.loadingDimSubtext;
   static List<Color> get chartPalette => _palette.chartPalette;
@@ -67,10 +64,7 @@ class AppPalette {
     required this.received,
     required this.sent,
     required this.deleteAction,
-    required this.deleteActionPressed,
     required this.editAction,
-    required this.editActionPressed,
-    required this.pressedOverlay,
     required this.loadingDim,
     required this.chartPalette,
   });
@@ -129,16 +123,11 @@ class AppPalette {
   Color get kakaoLabel => const Color(0xD9000000);
 
   // ── 밀어서 나오는 버튼 (스와이프 액션) ──
-  /// 삭제 버튼 / 눌렀을 때 (조금 더 진하게 가라앉는 느낌)
+  /// 삭제 버튼
   final Color deleteAction;
-  final Color deleteActionPressed;
 
-  /// 수정 버튼 / 눌렀을 때
+  /// 수정 버튼
   final Color editAction;
-  final Color editActionPressed;
-
-  /// 목록 줄을 눌렀을 때 퍼지는 색 (아주 옅은 테라코타)
-  final Color pressedOverlay;
 
   /// 로딩 중 화면을 덮는 어두운 막 과 그 위의 작은 안내 글자 (흰색 80%)
   final Color loadingDim;
@@ -167,10 +156,7 @@ class AppPalette {
     received: Color(0xFF3F7F86),
     sent: Color(0xFFCB5C5C),
     deleteAction: Color(0xFFD9655A),
-    deleteActionPressed: Color(0xFFB04A40),
     editAction: Color(0xFFE2A55B),
-    editActionPressed: Color(0xFFC4863D),
-    pressedOverlay: Color(0x33C0714A),
     loadingDim: Color(0x993B2F2A),
     chartPalette: [
       Color(0xFFC0714A), // 테라코타
@@ -201,10 +187,7 @@ class AppPalette {
     received: Color(0xFF72B6BD),
     sent: Color(0xFFE68282),
     deleteAction: Color(0xFFC65A50),
-    deleteActionPressed: Color(0xFFA2463D),
     editAction: Color(0xFFC99247),
-    editActionPressed: Color(0xFFA97832),
-    pressedOverlay: Color(0x33DB8B63),
     loadingDim: Color(0xB3000000),
     chartPalette: [
       Color(0xFFDB8B63), // 테라코타

@@ -119,7 +119,7 @@ void main() {
     await online.close();
   }
 
-  testWidgets('하단 탭: 툴팁이 없고, 이미 선택된 탭은 눌러도 효과 · 이동이 없다', (tester) async {
+  testWidgets('하단 탭: 툴팁이 없고, 눌러도 눌림 효과가 없고, 이미 선택된 탭은 이동도 없다', (tester) async {
     await pumpApp(tester);
     // 탭을 길게 눌러도 툴팁(같은 글자의 말풍선)이 뜨지 않는다. 툴팁 문구가 비어 있으면 Flutter가 툴팁을 그리지 않는다.
     // (선택된 탭으로 확인한다. 다른 탭을 길게 누르면 손을 뗄 때 탭 이동으로 처리된다)
@@ -142,9 +142,9 @@ void main() {
       return pressed == null || pressed.a > 0;
     }
 
-    // 선택된 탭(보내요)은 효과 없음, 다른 탭(받아요)은 효과 있음
+    // 선택된 탭(보내요)도, 다른 탭(받아요)도 효과 없음
     expect(await visibleInkWhilePressing(TestIds.tabSent), isFalse);
-    expect(await visibleInkWhilePressing(TestIds.tabReceived), isTrue);
+    expect(await visibleInkWhilePressing(TestIds.tabReceived), isFalse);
     await settle(tester);
     // 이제 받아요가 선택됨 → 받아요를 다시 눌러도 이동 · 효과 없음
     final router = GoRouter.of(tester.element(find.byType(NavigationBar)));
