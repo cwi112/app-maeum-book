@@ -117,9 +117,9 @@
         <p class="help">비워 두면 저장하는 날</p>
       </div>
       <div class="field">
-        <label for="end">마지막 날</label>
-        <input id="end" type="date">
-        <p class="help">비워 두면 끌 때까지 계속</p>
+        <label for="end">마지막 날 (필수)</label>
+        <input id="end" type="date" required>
+        <p class="help">이날까지 창으로 뜨고, 지나면 목록에만 남는다</p>
       </div>
     </div>
     <label class="switch">
@@ -215,14 +215,15 @@
     if (!state.content.trim()) return '내용을 적어 주세요';
     if (length(state.title.trim()) > LIMITS.title) return `제목이 ${LIMITS.title}자를 넘었어요`;
     if (length(state.content.trim()) > LIMITS.content) return `내용이 ${LIMITS.content}자를 넘었어요`;
-    if (state.end && state.end < (state.start || koreanToday())) return '마지막 날이 시작일보다 빨라요';
+    if (!state.end) return '마지막 날을 골라 주세요';
+    if (state.end < (state.start || koreanToday())) return '마지막 날이 시작일보다 빨라요';
     return '';
   }
 
   function sql() {
     const columns = { title: quote(state.title.trim()), content: quote(state.content.trim()) };
     if (state.start) columns.start_date = quote(state.start);
-    if (state.end) columns.end_date = quote(state.end);
+    columns.end_date = quote(state.end);
     columns.snooze_3days = state.snooze;
     columns.is_active = PUBLISH[publish].active;
     columns.is_test = PUBLISH[publish].test;
