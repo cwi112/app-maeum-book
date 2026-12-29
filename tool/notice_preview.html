@@ -65,6 +65,7 @@
   .seg { display: flex; background: #E4D9CD; border-radius: 12px; padding: 3px; }
   .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; }
   .seg button[aria-pressed=true] { background: var(--surface); font-weight: 600; }
+  .seg.wide button { flex: 1; min-height: 40px; }
   .phone { position: relative; width: 411px; height: 780px; border-radius: 36px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 0 0 8px #2B2421, 0 16px 40px #3b2f2a40; }
   .bar { height: 88px; padding: 40px 20px 0; font: 700 26px/1.3 GowunBatang, serif; display: flex; gap: 24px; align-items: center; }
   .ghost { margin: 16px 20px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; height: 104px; }
@@ -127,10 +128,15 @@
     </label>
 
     <div class="publish">
-      <label class="switch">
-        <span><b id="activeLabel"></b><span class="help" id="activeHelp"></span></span>
-        <input id="active" type="checkbox">
-      </label>
+      <div>
+        <div class="row-label" id="publishLabel">누구에게 보일까요?</div>
+        <div class="seg wide" id="publish" role="group" aria-labelledby="publishLabel">
+          <button type="button" data-value="off">게시 안 함</button>
+          <button type="button" data-value="test">테스트 앱만</button>
+          <button type="button" data-value="all">모든 사용자</button>
+        </div>
+        <p class="help" id="publishHelp"></p>
+      </div>
       <button class="btn" id="copy" type="button">Supabase에 넣을 글 복사</button>
       <p class="message" id="message" role="status"></p>
       <details>
@@ -190,10 +196,15 @@
   const STORAGE_KEY = 'maeum_notice_preview';
   // 서버 표(notices)의 글자 수 제한과 같은 값
   const LIMITS = { title: 40, content: 1000 };
-  // 게시(active)는 저장하지 않는다. 페이지를 열 때마다 꺼진 상태로 시작해 실수로 게시하지 않게 한다.
+  // 게시 범위(publish)는 저장하지 않는다. 페이지를 열 때마다 "게시 안 함"으로 시작해 실수로 게시하지 않게 한다.
   const state = { title: '', content: '', start: '', end: '', snooze: false, screen: 'popup', mode: 'light' };
   try { Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch (_) { /* 저장된 글이 없거나 깨짐 */ }
-  let active = false;
+  let publish = 'off';
+  const PUBLISH = {
+    off: { active: false, test: false, help: '저장만 하고 아무에게도 보이지 않는다', done: '실행하면 꺼진 채로 저장돼요' },
+    test: { active: true, test: true, help: 'TestFlight로 설치한 앱에서만 보인다 (1.2.13부터)', done: '실행하면 테스트 앱에만 보여요' },
+    all: { active: true, test: false, help: '저장하면 바로 실제 사용자에게 보인다', done: '실행하면 바로 모든 사용자에게 보여요' },
+  };
 
   const length = (text) => [...text].length; // 이모지도 서버처럼 한 글자로 센다
   const quote = (text) => `'${text.replaceAll("'", "''")}'`; // SQL 글자 값: 작은따옴표는 두 번
@@ -213,8 +224,9 @@
     if (state.start) columns.start_date = quote(state.start);
     if (state.end) columns.end_date = quote(state.end);
     columns.snooze_3days = state.snooze;
-    columns.is_active = active;
-    return `insert into public.notices (${Object.keys(columns).join(', ')})\nvalues (${Object.values(columns).join(', ')})\nreturning id, title, is_active;`;
+    columns.is_active = PUBLISH[publish].active;
+    columns.is_test = PUBLISH[publish].test;
+    return `insert into public.notices (${Object.keys(columns).join(', ')})\nvalues (${Object.values(columns).join(', ')})\nreturning id, title, is_active, is_test;`;
   }
 
   function show(message, kind) { $('message').textContent = message; $('message').className = `message ${kind}`; }
@@ -231,8 +243,8 @@
       $(`${key}Count`).textContent = `${n} / ${LIMITS[key]}`;
       $(`${key}Count`).classList.toggle('over', n > LIMITS[key]);
     }
-    $('activeLabel').textContent = active ? '사용자에게 게시' : '게시 안 함';
-    $('activeHelp').textContent = active ? '저장하면 바로 실제 사용자에게 보인다' : '저장만 하고 아무에게도 보이지 않는다';
+    $('publishHelp').textContent = PUBLISH[publish].help;
+    for (const b of $('publish').children) b.setAttribute('aria-pressed', b.dataset.value === publish);
     $('phone').className = `phone ${state.mode}`;
     $('popupView').hidden = state.screen !== 'popup';
     $('listView').hidden = state.screen !== 'list';
@@ -251,14 +263,13 @@
   }
   $('snooze').checked = state.snooze;
   $('snooze').addEventListener('change', (e) => { state.snooze = e.target.checked; render(); });
-  $('active').checked = false;
-  $('active').addEventListener('change', (e) => { active = e.target.checked; render(); });
+  $('publish').addEventListener('click', (e) => { if (e.target.dataset.value) { publish = e.target.dataset.value; render(); } });
   for (const key of ['screen', 'mode'])
     $(key).addEventListener('click', (e) => { if (e.target.dataset.value) { state[key] = e.target.dataset.value; render(); } });
   $('copy').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(sql());
-      show(active ? '복사했어요. Supabase SQL Editor에서 실행하면 바로 게시돼요' : '복사했어요. Supabase SQL Editor에서 실행하면 꺼진 채로 저장돼요', 'good');
+      show(`복사했어요. Supabase SQL Editor에서 ${PUBLISH[publish].done}`, 'good');
     } catch (_) {
       show('복사하지 못했어요. 아래 "복사되는 글 보기"에서 직접 복사해 주세요', 'bad');
     }

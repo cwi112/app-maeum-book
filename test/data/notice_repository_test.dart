@@ -10,7 +10,7 @@ void main() {
   late List<http.Request> requests;
 
   /// 정해 둔 응답만 돌려주는 가짜 서버로 만든 Repository (실제 서버에 접속하지 않음)
-  NoticeRepository repositoryWith(http.Response Function(http.Request request) respond) {
+  NoticeRepository repositoryWith(http.Response Function(http.Request request) respond, {bool isTestApp = false}) {
     requests = [];
     final client = SupabaseClient(
       'https://example.invalid',
@@ -21,7 +21,7 @@ void main() {
       }),
     );
     addTearDown(client.dispose);
-    return NoticeRepository(client);
+    return NoticeRepository(client, isTestApp: () async => isTestApp);
   }
 
   http.Response json(http.Request request, Object body, [int status = 200]) => http.Response.bytes(
@@ -72,6 +72,23 @@ void main() {
     expect(requests.single.url.queryParameters['order'], startsWith('start_date.desc'));
 
     expect(repositoryWith((r) => json(r, {'message': 'x'}, 400)).fetchAll(), throwsException);
+  });
+
+  test('테스트 전용 공지: 앱스토어 앱은 빼고 읽고, 테스트 앱은 모두 읽는다', () async {
+    for (final isTestApp in [false, true]) {
+      final expected = isTestApp ? null : 'eq.false';
+      final repository = repositoryWith((r) => json(r, <Object>[]), isTestApp: isTestApp);
+      await repository.fetchPopup();
+      await repository.fetchAll();
+      expect(requests.map((r) => r.url.queryParameters['is_test']), [expected, expected]);
+    }
+  });
+
+  test('테스트 앱 판단: TestFlight만 true, 앱스토어와 모르는 곳은 false', () {
+    expect(NoticeRepository.isTestInstaller('com.apple.testflight'), isTrue);
+    expect(NoticeRepository.isTestInstaller('com.apple'), isFalse);
+    expect(NoticeRepository.isTestInstaller('com.android.vending'), isFalse);
+    expect(NoticeRepository.isTestInstaller(null), isFalse);
   });
 
   test('koreanDate: 휴대폰 시간대와 상관없이 한국 날짜', () {

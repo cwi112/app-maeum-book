@@ -1,7 +1,7 @@
 [
   {
     "language": "ko",
-    "text": "1.2.12 · 공지사항과 업데이트 안내
+    "text": "1.2.13 · 공지사항과 업데이트 안내
 
 [새로 생겼어요]
 • 점검 일정 같은 소식을 메인 화면에서 알려 드려요
@@ -11,11 +11,12 @@
 [고쳤어요]
 • 로그인하지 않고 쓸 때 추가한 사진이 바로 보이지 않던 문제
 • 월말에 최근 3개월로 찾으면 일부 기록이 빠질 수 있던 문제
-• 통계 카드 제목이 잘려 보이던 문제"
+• 통계 카드 제목이 잘려 보이던 문제
+• 버튼을 누를 때 색이 번쩍이던 효과를 없앴어요"
   },
   {
     "language": "en-US",
-    "text": "1.2.12 · Notices and update alerts
+    "text": "1.2.13 · Notices and update alerts
 
 [NEW]
 • Service news now appears on the main screen
@@ -25,6 +26,7 @@
 [FIXED]
 • Photos added without signing in did not appear right away
 • The last 3 months filter could miss some records at the end of a month
-• Some card titles on the statistics screen were cut off"
+• Some card titles on the statistics screen were cut off
+• Removed the color flash when tapping buttons"
   }
 ]
