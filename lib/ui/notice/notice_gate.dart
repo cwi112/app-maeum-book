@@ -8,6 +8,7 @@ import 'package:maeum_book/ui/update/update_gate_view_model.dart';
 ///
 /// - 앱을 켤 때 확인하고, 앱으로 돌아올 때는 30분에 한 번만 다시 확인한다.
 /// - 메인 화면이 보일 때만 띄운다. 기록 입력 등 다른 화면을 쓰는 중이면 메인 화면으로 돌아왔을 때 띄운다.
+/// - 띄울 공지가 여러 개면 창을 닫을 때마다 다음 공지를 띄운다.
 /// - 업데이트 안내가 떠 있으면 그 창이 닫힌 뒤에 띄운다.
 class NoticeGate extends ConsumerStatefulWidget {
   const NoticeGate({super.key, required this.child});

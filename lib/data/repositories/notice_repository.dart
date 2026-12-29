@@ -37,21 +37,22 @@ class NoticeRepository {
 
   static const _columns = 'id, title, content, start_date, snooze_3days';
 
-  /// 공지사항 목록에 보여 줄 최대 개수
+  /// 한 번에 읽는 공지의 최대 개수 (공지사항 목록 · 창)
   static const listLimit = 50;
 
-  /// 지금 창으로 띄울 가장 최근 공지. 기간이 끝난 공지는 빼고 찾는다.
-  /// 없거나 읽지 못하면 null. (공지 때문에 앱이 막히거나 오류가 보이지 않게)
-  Future<AppNotice?> fetchPopup() async {
+  /// 창으로 띄울 수 있는 공지들. 나중에 등록한 것부터, 기간이 끝난 공지는 빼고 찾는다.
+  /// 이미 확인한 공지도 들어 있으니, 무엇을 띄울지는 NoticeViewModel이 고른다.
+  /// 없거나 읽지 못하면 빈 목록. (공지 때문에 앱이 막히거나 오류가 보이지 않게)
+  Future<List<AppNotice>> fetchPopups() async {
     try {
       final (query,) = await _visible();
       final rows = await query
           .or('end_date.is.null,end_date.gte.${koreanDate(DateTime.now())}')
           .order('id', ascending: false)
-          .limit(1);
-      return rows.isEmpty ? null : AppNotice.fromJson(rows.first);
+          .limit(listLimit);
+      return rows.map(AppNotice.fromJson).toList();
     } catch (_) {
-      return null;
+      return const [];
     }
   }
 
