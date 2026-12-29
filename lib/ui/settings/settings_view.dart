@@ -209,6 +209,13 @@ class SettingsView extends BaseView<SettingsViewModel, SettingsState> {
             child: Column(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.campaign_outlined),
+                  title: const Text('공지사항'),
+                  trailing: Icon(Icons.chevron_right_rounded, color: AppColors.textHint),
+                  onTap: () => context.pushOnce(AppRoutes.notices),
+                ).testId(TestIds.settingsNotices),
+                const Divider(indent: AppSpacing.screen, endIndent: AppSpacing.screen),
+                ListTile(
                   leading: const Icon(Icons.info_outline),
                   title: const Text('앱 정보'),
                   subtitle: Text(state.appVersion == null ? '버전 확인 중' : '버전 ${state.appVersion}'),

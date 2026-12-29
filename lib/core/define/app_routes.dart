@@ -44,6 +44,9 @@ abstract final class AppRoutes {
   // ── 설정 하위 ──────────────────────────
   static const String eventTypes = '/settings/event-types';
 
+  /// 공지사항 (지난 공지까지 모아 보기)
+  static const String notices = '/settings/notices';
+
   /// 개인정보 처리방침 (앱 안에서 보기)
   static const String privacyPolicy = '/settings/privacy';
 

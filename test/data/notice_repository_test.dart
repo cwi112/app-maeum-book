@@ -34,25 +34,48 @@ void main() {
   test('가장 최근 공지 하나를 읽는다', () async {
     final repository = repositoryWith(
       (r) => json(r, [
-        {'id': 3, 'title': '점검 안내', 'content': '새벽 2시에\n점검해요'},
+        {'id': 3, 'title': '점검 안내', 'content': '새벽 2시에\n점검해요', 'start_date': '2027-01-04', 'snooze_3days': true},
       ]),
     );
-    final notice = await repository.fetchLatest();
+    final notice = await repository.fetchPopup();
     expect(notice?.id, 3);
     expect(notice?.title, '점검 안내');
     expect(notice?.content, '새벽 2시에\n점검해요');
+    expect(notice?.startDate, DateTime(2027, 1, 4));
+    expect(notice?.canSnooze, isTrue);
     expect(requests.single.method, 'GET');
+    // 기간이 끝난 공지는 창으로 띄우지 않는다
+    expect(requests.single.url.queryParameters['or'], contains('end_date.gte.'));
     expect(requests.single.url.path, endsWith('/notices'));
     expect(requests.single.url.queryParameters['order'], startsWith('id.desc'));
     expect(requests.single.url.queryParameters['limit'], '1');
   });
 
   test('공지가 없으면 null', () async {
-    expect(await repositoryWith((r) => json(r, <Object>[])).fetchLatest(), isNull);
+    expect(await repositoryWith((r) => json(r, <Object>[])).fetchPopup(), isNull);
   });
 
   test('표가 없거나 서버 오류 · 인터넷 끊김이면 예외 없이 null', () async {
-    expect(await repositoryWith((r) => json(r, {'message': 'not found'}, 404)).fetchLatest(), isNull);
-    expect(await repositoryWith((_) => throw http.ClientException('offline')).fetchLatest(), isNull);
+    expect(await repositoryWith((r) => json(r, {'message': 'not found'}, 404)).fetchPopup(), isNull);
+    expect(await repositoryWith((_) => throw http.ClientException('offline')).fetchPopup(), isNull);
+  });
+
+  test('fetchAll: 기간 조건 없이 최신순으로 읽고, 실패하면 예외', () async {
+    final notices = await repositoryWith(
+      (r) => json(r, [
+        {'id': 2, 'title': '나', 'content': '내용', 'start_date': '2027-01-04', 'snooze_3days': false},
+        {'id': 1, 'title': '가', 'content': '내용', 'start_date': '2027-01-01', 'snooze_3days': false},
+      ]),
+    ).fetchAll();
+    expect(notices.map((n) => n.id), [2, 1]);
+    expect(requests.single.url.queryParameters.containsKey('or'), isFalse);
+    expect(requests.single.url.queryParameters['order'], startsWith('start_date.desc'));
+
+    expect(repositoryWith((r) => json(r, {'message': 'x'}, 400)).fetchAll(), throwsException);
+  });
+
+  test('koreanDate: 휴대폰 시간대와 상관없이 한국 날짜', () {
+    expect(NoticeRepository.koreanDate(DateTime.utc(2027, 1, 4, 14, 59)), '2027-01-04');
+    expect(NoticeRepository.koreanDate(DateTime.utc(2027, 1, 4, 15)), '2027-01-05');
   });
 }

@@ -100,6 +100,10 @@ abstract final class TestIds {
   static const String noticeTitle = 'notice_title';
   static const String noticeContent = 'notice_content';
   static const String noticeConfirm = 'notice_confirm';
+  static const String noticeSnooze = 'notice_snooze'; // "3일 동안 보지 않기" 체크 박스
+
+  /// 설정 › 공지사항 목록의 한 줄: notice_item_3
+  static String noticeItem(int id) => 'notice_item_$id';
 
   // ── 검색·필터 ──────────────────────────
   /// 검색창·필터 버튼: ledger_search_sent / ledger_filter_sent
@@ -116,6 +120,7 @@ abstract final class TestIds {
   static const String settingsSeed = 'settings_seed';
   static const String settingsClear = 'settings_clear';
   static const String sampleTourEnd = 'sample_tour_end';
+  static const String settingsNotices = 'settings_notices';
   static const String settingsAppInfo = 'settings_app_info';
   static const String settingsPrivacyPolicy = 'settings_privacy_policy';
   static const String settingsLicenses = 'settings_licenses';

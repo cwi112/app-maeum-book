@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!--
+  공지 미리보기: 공지를 적으면 앱에서 보일 모습을 바로 보여 준다. 쓰는 법: docs/NOTICE_POPUP.md
+
+  - 이 파일을 두 번 눌러 브라우저로 연다. 인터넷 · 서버와 연결하지 않는다. (적은 글은 이 브라우저에만 임시 저장)
+  - 색 · 글자 크기 · 여백은 앱 코드와 같은 값이다. 앱 디자인을 바꾸면 여기도 같이 바꾼다.
+    색 app_colors.dart · 글자 app_text_styles.dart · 창 app_dialog.dart · 목록 notice_list_view.dart
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마음장부 공지 미리보기</title>
+<style>
+  @font-face { font-family: Pretendard; font-weight: 400; src: url(../assets/fonts/Pretendard-Regular.otf); }
+  @font-face { font-family: Pretendard; font-weight: 500; src: url(../assets/fonts/Pretendard-Medium.otf); }
+  @font-face { font-family: Pretendard; font-weight: 600; src: url(../assets/fonts/Pretendard-SemiBold.otf); }
+  @font-face { font-family: Pretendard; font-weight: 700; src: url(../assets/fonts/Pretendard-Bold.otf); }
+  @font-face { font-family: GowunBatang; font-weight: 700; src: url(../assets/fonts/GowunBatang-Bold.ttf); }
+
+  /* 앱의 라이트 · 다크 팔레트 (app_colors.dart) */
+  :root, .light {
+    --primary: #C0714A; --primary-light: #F6E6DC; --bg: #FBF7F2; --surface: #FFFDFA;
+    --text: #3B2F2A; --text2: #8C7B70; --hint: #BFB2A7; --line: #EFE6DD; --error: #C9503F; --ok: #5E9466;
+  }
+  .dark {
+    --primary: #DB8B63; --primary-light: #4A3026; --bg: #1B1613; --surface: #26201C;
+    --text: #F2E8E0; --text2: #B5A498; --hint: #7D6E63; --line: #3B312B;
+  }
+
+  * { box-sizing: border-box; margin: 0; }
+  [hidden] { display: none !important; }
+  body { font: 400 15px/1.5 Pretendard, sans-serif; color: var(--text); background: #F1EAE2; padding: 32px 24px; }
+  main { max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 411px; gap: 40px; align-items: start; }
+  h1 { font: 700 26px/1.3 GowunBatang, serif; }
+  button, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+  /* ── 왼쪽: 쓰는 칸 ── */
+  .form { display: grid; gap: 20px; }
+  .field > label, .row-label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  .count { font-weight: 400; font-size: 13px; color: var(--text2); font-variant-numeric: tabular-nums; }
+  .over { color: var(--error); font-weight: 600; }
+  .field input, .field textarea { width: 100%; padding: 12px 16px; background: var(--surface); border: 1px solid #DFD3C7; border-radius: 14px; }
+  .field textarea { min-height: 180px; resize: vertical; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .help { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .switch { display: flex; gap: 16px; align-items: center; justify-content: space-between; cursor: pointer; }
+  .switch b { font-weight: 600; display: block; }
+  .switch input { appearance: none; flex: none; width: 48px; height: 28px; border-radius: 14px; background: #CDBFB2; position: relative; cursor: pointer; transition: background .15s; }
+  .switch input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch input:checked { background: var(--primary); }
+  .switch input:checked::after { transform: translateX(20px); }
+  .publish { background: var(--surface); border: 1px solid #DFD3C7; border-radius: 20px; padding: 20px; display: grid; gap: 16px; }
+  .btn { min-height: 52px; width: 100%; border: 0; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 600; cursor: pointer; }
+  .btn:disabled { background: #D8CCC0; cursor: not-allowed; }
+  .message { font-size: 13px; min-height: 20px; }
+  .message.bad { color: var(--error); } .message.good { color: #3F7547; }
+  pre { font: 13px/1.5 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #F6F0E9; border-radius: 10px; padding: 12px; margin-top: 8px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--text2); }
+
+  /* ── 오른쪽: 휴대폰 (에뮬레이터와 같은 411 x 780 크기) ── */
+  .preview { position: sticky; top: 24px; }
+  .tabs { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .seg { display: flex; background: #E4D9CD; border-radius: 12px; padding: 3px; }
+  .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 9px; font-size: 13px; font-weight: 500; cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--surface); font-weight: 600; }
+  .phone { position: relative; width: 411px; height: 780px; border-radius: 36px; overflow: hidden; background: var(--bg); color: var(--text); box-shadow: 0 0 0 8px #2B2421, 0 16px 40px #3b2f2a40; }
+  .bar { height: 88px; padding: 40px 20px 0; font: 700 26px/1.3 GowunBatang, serif; display: flex; gap: 24px; align-items: center; }
+  .ghost { margin: 16px 20px; border: 1px solid var(--line); background: var(--surface); border-radius: 20px; height: 104px; }
+  .ghost + .ghost { height: 440px; }
+  .dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .54); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: 24px 40px; }
+  /* 공지 창 (app_dialog.dart _NoticeDialog) */
+  .dialog { width: 100%; max-height: 100%; background: var(--surface); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; }
+  .d-title { font: 700 20px/1.3 GowunBatang, serif; margin-bottom: 16px; }
+  .d-text { color: var(--text2); overflow-y: auto; min-height: 0; scrollbar-width: none; }
+  .d-actions { padding-top: 24px; flex: none; }
+  .d-check { display: flex; align-items: center; gap: 8px; padding: 13px 0; margin-bottom: 8px; cursor: pointer; }
+  .d-check input { appearance: none; width: 18px; height: 18px; margin: 1px; border: 1.6px solid var(--hint); border-radius: 5px; cursor: pointer; }
+  .d-check input:checked { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.4'%3E%3Cpath d='M4 9.5l3.5 3.5L14 5.5'/%3E%3C/svg%3E") center/contain; }
+  .d-ok { height: 52px; border-radius: 14px; background: var(--primary); color: #fff; font-weight: 600; display: grid; place-items: center; }
+  .d-title, .d-text, .item b, .item p { white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* 공지사항 목록 (notice_list_view.dart) */
+  .list { height: 692px; overflow-y: auto; padding: 20px; scrollbar-width: none; }
+  .card { border: 1px solid var(--line); background: var(--surface); border-radius: 20px; }
+  .item { padding: 16px 0; margin: 0 20px; }
+  .item + .item { border-top: 1px solid var(--line); }
+  .item b { font: 600 16px/1.4 Pretendard; display: block; }
+  .item small { font-size: 12px; line-height: 1.4; color: var(--text2); display: block; }
+  .item p { color: var(--text2); margin-top: 18px; }
+  .item header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .item svg { flex: none; }
+  .note { font-size: 13px; color: var(--text2); margin-top: 20px; text-align: center; }
+
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); justify-items: center; } .form { width: 100%; } .preview { position: static; } }
+  @media (max-width: 460px) { body { padding: 16px; } .preview { zoom: .82; } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="form">
+    <h1>공지 미리보기</h1>
+    <div class="field">
+      <label for="title">제목 <span class="count" id="titleCount"></span></label>
+      <input id="title" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="content">내용 <span class="count" id="contentCount"></span></label>
+      <textarea id="content"></textarea>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="start">시작일</label>
+        <input id="start" type="date">
+        <p class="help">비워 두면 저장하는 날</p>
+      </div>
+      <div class="field">
+        <label for="end">마지막 날</label>
+        <input id="end" type="date">
+        <p class="help">비워 두면 끌 때까지 계속</p>
+      </div>
+    </div>
+    <label class="switch">
+      <span><b>"3일 동안 보지 않기" 보이기</b><span class="help">켜면 앱을 켤 때마다 다시 뜨고, 체크한 사람만 3일 쉰다</span></span>
+      <input id="snooze" type="checkbox">
+    </label>
+
+    <div class="publish">
+      <label class="switch">
+        <span><b id="activeLabel"></b><span class="help" id="activeHelp"></span></span>
+        <input id="active" type="checkbox">
+      </label>
+      <button class="btn" id="copy" type="button">Supabase에 넣을 글 복사</button>
+      <p class="message" id="message" role="status"></p>
+      <details>
+        <summary>복사되는 글 보기</summary>
+        <pre id="sql"></pre>
+      </details>
+    </div>
+  </section>
+
+  <section class="preview" aria-label="앱에서 보일 모습">
+    <div class="tabs">
+      <div class="seg" id="screen">
+        <button type="button" data-value="popup">공지 창</button>
+        <button type="button" data-value="list">공지사항 목록</button>
+      </div>
+      <div class="seg" id="mode">
+        <button type="button" data-value="light">밝게</button>
+        <button type="button" data-value="dark">어둡게</button>
+      </div>
+    </div>
+    <div class="phone" id="phone">
+      <div id="popupView">
+        <div class="bar">보내요</div>
+        <div class="ghost"></div><div class="ghost"></div>
+        <div class="dim">
+          <div class="dialog">
+            <div class="d-title" id="pTitle"></div>
+            <div class="d-text" id="pContent"></div>
+            <div class="d-actions">
+              <label class="d-check" id="pCheck"><input type="checkbox"> 3일 동안 보지 않기</label>
+              <div class="d-ok">확인</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="listView">
+        <div class="bar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12H5M12 5l-7 7 7 7"/></svg>공지사항</div>
+        <div class="list">
+          <div class="card">
+            <div class="item">
+              <header><span><b id="lTitle"></b><small id="lDate"></small></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--hint)" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></header>
+              <p id="lContent"></p>
+            </div>
+            <div class="item">
+              <header><span><b>지난 공지 (예시)</b><small>2026년 12월 1일</small></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--hint)" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></header>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="note">줄이 바뀌는 자리는 휴대폰 크기에 따라 조금 다를 수 있어요</p>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const STORAGE_KEY = 'maeum_notice_preview';
+  // 서버 표(notices)의 글자 수 제한과 같은 값
+  const LIMITS = { title: 40, content: 1000 };
+  // 게시(active)는 저장하지 않는다. 페이지를 열 때마다 꺼진 상태로 시작해 실수로 게시하지 않게 한다.
+  const state = { title: '', content: '', start: '', end: '', snooze: false, screen: 'popup', mode: 'light' };
+  try { Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY))); } catch (_) { /* 저장된 글이 없거나 깨짐 */ }
+  let active = false;
+
+  const length = (text) => [...text].length; // 이모지도 서버처럼 한 글자로 센다
+  const quote = (text) => `'${text.replaceAll("'", "''")}'`; // SQL 글자 값: 작은따옴표는 두 번
+  const koreanToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+  function problem() {
+    if (!state.title.trim()) return '제목을 적어 주세요';
+    if (!state.content.trim()) return '내용을 적어 주세요';
+    if (length(state.title.trim()) > LIMITS.title) return `제목이 ${LIMITS.title}자를 넘었어요`;
+    if (length(state.content.trim()) > LIMITS.content) return `내용이 ${LIMITS.content}자를 넘었어요`;
+    if (state.end && state.end < (state.start || koreanToday())) return '마지막 날이 시작일보다 빨라요';
+    return '';
+  }
+
+  function sql() {
+    const columns = { title: quote(state.title.trim()), content: quote(state.content.trim()) };
+    if (state.start) columns.start_date = quote(state.start);
+    if (state.end) columns.end_date = quote(state.end);
+    columns.snooze_3days = state.snooze;
+    columns.is_active = active;
+    return `insert into public.notices (${Object.keys(columns).join(', ')})\nvalues (${Object.values(columns).join(', ')})\nreturning id, title, is_active;`;
+  }
+
+  function show(message, kind) { $('message').textContent = message; $('message').className = `message ${kind}`; }
+
+  function render() {
+    const title = state.title.trim() || '제목', content = state.content.trim() || '내용';
+    $('pTitle').textContent = $('lTitle').textContent = title;
+    $('pContent').textContent = $('lContent').textContent = content;
+    $('pCheck').hidden = !state.snooze;
+    const [y, m, d] = (state.start || koreanToday()).split('-').map(Number);
+    $('lDate').textContent = `${y}년 ${m}월 ${d}일`;
+    for (const key of ['title', 'content']) {
+      const n = length(state[key].trim());
+      $(`${key}Count`).textContent = `${n} / ${LIMITS[key]}`;
+      $(`${key}Count`).classList.toggle('over', n > LIMITS[key]);
+    }
+    $('activeLabel').textContent = active ? '사용자에게 게시' : '게시 안 함';
+    $('activeHelp').textContent = active ? '저장하면 바로 실제 사용자에게 보인다' : '저장만 하고 아무에게도 보이지 않는다';
+    $('phone').className = `phone ${state.mode}`;
+    $('popupView').hidden = state.screen !== 'popup';
+    $('listView').hidden = state.screen !== 'list';
+    for (const key of ['screen', 'mode'])
+      for (const b of $(key).children) b.setAttribute('aria-pressed', b.dataset.value === state[key]);
+    const reason = problem();
+    $('copy').disabled = !!reason;
+    $('sql').textContent = reason || sql();
+    show(state.title || state.content ? reason : '', 'bad');
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) { /* 저장이 막힌 브라우저 */ }
+  }
+
+  for (const key of ['title', 'content', 'start', 'end']) {
+    $(key).value = state[key];
+    $(key).addEventListener('input', (e) => { state[key] = e.target.value; render(); });
+  }
+  $('snooze').checked = state.snooze;
+  $('snooze').addEventListener('change', (e) => { state.snooze = e.target.checked; render(); });
+  $('active').checked = false;
+  $('active').addEventListener('change', (e) => { active = e.target.checked; render(); });
+  for (const key of ['screen', 'mode'])
+    $(key).addEventListener('click', (e) => { if (e.target.dataset.value) { state[key] = e.target.dataset.value; render(); } });
+  $('copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(sql());
+      show(active ? '복사했어요. Supabase SQL Editor에서 실행하면 바로 게시돼요' : '복사했어요. Supabase SQL Editor에서 실행하면 꺼진 채로 저장돼요', 'good');
+    } catch (_) {
+      show('복사하지 못했어요. 아래 "복사되는 글 보기"에서 직접 복사해 주세요', 'bad');
+    }
+  });
+  render();
+</script>
+</body>
+</html>

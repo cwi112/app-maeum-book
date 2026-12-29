@@ -7,6 +7,7 @@ import 'package:maeum_book/ui/event_type/event_type.dart';
 import 'package:maeum_book/ui/ledger/ledger.dart';
 import 'package:maeum_book/ui/login/login.dart';
 import 'package:maeum_book/ui/main/main.dart';
+import 'package:maeum_book/ui/notice/notice_list_view.dart';
 import 'package:maeum_book/ui/settings/settings.dart';
 import 'package:maeum_book/ui/stats/stats.dart';
 
@@ -95,6 +96,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       // 설정 → 경조사 종류 관리
       GoRoute(path: AppRoutes.eventTypes, builder: (_, _) => const EventTypeView()),
+
+      // 설정 → 공지사항
+      GoRoute(path: AppRoutes.notices, builder: (_, _) => const NoticeListView()),
 
       // 설정 → 개인정보 처리방침 (앱 안에 들어 있는 글)
       GoRoute(path: AppRoutes.privacyPolicy, builder: (_, _) => const PrivacyPolicyView()),
