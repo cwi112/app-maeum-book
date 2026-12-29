@@ -167,3 +167,47 @@ function Wait-CodemagicBuilds($config, $builds, [int]$timeoutMinutes = 90) {
     }
     return $ok
 }
+
+# 끝난 빌드에서 TestFlight 문구(release_notes.json)가 제대로 처리됐는지 확인한다.
+# 빌드가 "성공"이어도 Codemagic은 문구 파일을 조용히 무시할 수 있다. (1.2.9 ~ 1.2.13에서 생긴 문제)
+#   Failed   문구를 무시했거나, 다른 버전 문구를 읽었거나, Apple 쪽 처리가 실패함
+#   Unknown  확인하지 못함 (인터넷 문제, 처리가 너무 오래 걸림 등). 성공으로 치지 않는다.
+#   Ok       문구를 읽었고 Apple 쪽 처리까지 끝남
+function Test-CodemagicReleaseNotes($config, [string]$buildId, [string]$version, [int]$timeoutMinutes = 30) {
+    $headers = @{ 'x-auth-token' = $config.Token }
+
+    # 1. 업로드 단계의 로그: 파일을 무시했다는 줄이 있는지
+    try {
+        $build = (Invoke-RestMethod -Uri "https://api.codemagic.io/builds/$buildId" -Headers $headers).build
+        $logUrl = ($build.buildActions | Where-Object { $_.name -eq 'Publishing' } | Select-Object -First 1).logUrl
+        if (-not $logUrl) { return @{ Result = 'Unknown'; Reason = '업로드 단계의 로그가 없습니다.' } }
+        $log = "$((Invoke-WebRequest -UseBasicParsing -Uri $logUrl -Headers $headers).Content)"
+    } catch {
+        return @{ Result = 'Unknown'; Reason = "로그를 읽지 못했습니다: $($_.Exception.Message)" }
+    }
+    $ignored = [regex]::Match($log, '(?im)^.*(ignoring|malformed|invalid|failed).*release.?notes.*$|^.*release.?notes.*(ignoring|malformed|invalid|failed).*$')
+    if ($ignored.Success) { return @{ Result = 'Failed'; Reason = "로그: $($ignored.Value.Trim())" } }
+
+    # 2. Codemagic이 읽은 문구가 이번 버전 것인지, 3. Apple 쪽 처리가 끝났는지
+    $deadline = (Get-Date).AddMinutes($timeoutMinutes)
+    $status = $null
+    while ($true) {
+        try {
+            $data = (Invoke-RestMethod -Uri "$script:CodemagicApi/builds/$buildId" -Headers $headers).data
+            $notes = @($data.release_notes | Where-Object { $_ })
+            if ($notes.Count -eq 0) { return @{ Result = 'Failed'; Reason = 'Codemagic이 읽은 문구가 없습니다.' } }
+            $old = @($notes | Where-Object { -not "$($_.text)".StartsWith("$version ") })
+            if ($old.Count -gt 0) { return @{ Result = 'Failed'; Reason = "Codemagic이 읽은 문구가 $version 것이 아닙니다." } }
+            if ($data.app_store_connect_status -and $data.app_store_connect_status -ne $status) {
+                $status = $data.app_store_connect_status
+                Write-Host ("  [{0:HH:mm}] Apple 처리: {1}" -f (Get-Date), $status)
+            }
+        } catch {
+            Write-Warning "문구 상태를 읽지 못해 다시 시도합니다: $($_.Exception.Message)"
+        }
+        if ($status -eq 'finished') { return @{ Result = 'Ok'; Reason = "문구 $($notes.Count)개 언어" } }
+        if ($status -eq 'failed' -or $status -eq 'timeout') { return @{ Result = 'Failed'; Reason = "Apple 쪽 처리가 $status 로 끝났습니다." } }
+        if ((Get-Date) -ge $deadline) { return @{ Result = 'Unknown'; Reason = "$timeoutMinutes 분 안에 Apple 쪽 처리가 끝나지 않았습니다. (마지막 상태: $status)" } }
+        Start-Sleep -Seconds 30
+    }
+}

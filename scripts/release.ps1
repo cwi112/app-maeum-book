@@ -7,6 +7,7 @@
 #   2. PR 생성 → CI 통과 확인 → 병합
 #   3. main에 v<버전> 태그 push → Codemagic이 자동으로 ios-testflight 빌드 시작 (웹훅)
 #   4. 토큰으로 그 빌드를 찾아 끝날 때까지 기다려 성공 · 실패를 알려 줌
+#   5. TestFlight 테스트 설명(release_notes.json)이 처리됐는지 따로 확인. 무시됐거나 확인하지 못하면 실패로 끝남
 param(
     [Parameter(Mandatory = $true)][string]$Version
 )
@@ -107,7 +108,13 @@ if (-not $started) {
 Write-Host '  빌드가 끝날 때까지 기다립니다. (보통 15~25분, Ctrl+C로 그만 기다려도 빌드는 계속됨)'
 if (Wait-CodemagicBuilds $codemagic @($started)) {
     Write-Host ""
-    Write-Host "TestFlight 업로드 완료: Apple 처리 후 5~30분 안에 TestFlight 앱에 $Version ($build) 가 올라옵니다."
+    Write-Host "앱 업로드: 완료 - $Version ($build)"
+    # 앱이 올라간 것과 테스트 설명이 들어간 것은 따로 확인한다.
+    Write-Host '테스트 설명이 처리되는지 확인합니다. (Apple 처리까지 보통 5~30분)'
+    $check = Test-CodemagicReleaseNotes $codemagic $started.Id $Version
+    if ($check.Result -eq 'Failed') { throw "앱은 올라갔지만 테스트 설명은 들어가지 않았습니다. $($check.Reason)" }
+    if ($check.Result -ne 'Ok') { throw "앱은 올라갔지만 테스트 설명은 확인하지 못했습니다. TestFlight에서 직접 확인하세요. $($check.Reason)" }
+    Write-Host "테스트 설명: 전달 완료 ($($check.Reason)). TestFlight 앱에서 $Version 문구가 보이는지 한 번 확인하세요."
     Write-Host "확인이 끝나면 스토어 제출: .\scripts\submit-store.ps1 $Version"
 } else {
     throw "iOS 빌드가 실패했습니다. 위 링크에서 로그를 확인하세요. (태그 $tag 는 이미 올라가 있으니 고친 뒤 새 버전으로 배포)"
