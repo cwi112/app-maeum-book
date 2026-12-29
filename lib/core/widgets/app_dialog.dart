@@ -6,6 +6,18 @@ import 'package:maeum_book/core/widgets/app_text.dart';
 import 'package:maeum_book/core/widgets/form/clear_text_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// 알림 창([AppDialog.notice])을 어떻게 닫았는지
+enum NoticeResult {
+  /// [확인]을 누름
+  confirmed,
+
+  /// "3일 동안 보지 않기" 같은 왼쪽 버튼을 누름
+  snoozed,
+
+  /// 버튼을 누르지 않고 닫음 (안드로이드 뒤로 가기)
+  dismissed,
+}
+
 /// 앱 공통 확인·입력 창.
 abstract final class AppDialog {
   /// "정말 할까요?" 확인 창을 띄우고, 확인을 누르면 true를 돌려준다. (취소·바깥 누름은 false)
@@ -36,22 +48,36 @@ abstract final class AppDialog {
     return result ?? false;
   }
 
-  /// 제목 · 내용 · [확인] 버튼만 있는 알림 창. 바깥을 눌러도 닫히지 않고, 내용이 길면 창 안에서 스크롤된다.
+  /// 알림 창: 제목 · 내용 · [확인]. 바깥을 눌러도 닫히지 않는다.
+  /// 내용이 길면 창은 적당한 높이까지만 커지고, 내용만 창 안에서 스크롤된다.
   ///
-  /// [checkLabel]을 주면 확인 버튼 위에 체크 박스가 하나 보인다. (예: '3일 동안 보지 않기')
-  /// 결과: `confirmed` = 확인을 눌렀는지 (안드로이드 뒤로 가기로 닫으면 false), `checked` = 체크했는지
-  static Future<({bool confirmed, bool checked})> notice(
+  /// [snoozeLabel]을 주면 확인 왼쪽에 글자 버튼이 하나 더 보인다. (예: '3일 동안 보지 않기')
+  /// 결과: 어떻게 닫았는지 [NoticeResult]
+  static Future<NoticeResult> notice(
     BuildContext context, {
     required String title,
     required String message,
-    String? checkLabel,
+    String? snoozeLabel,
   }) async {
-    final checked = await showDialog<bool>(
+    final result = await showDialog<NoticeResult>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _NoticeDialog(title: title, message: message, checkLabel: checkLabel),
+      builder: (context) => _AppAlertDialog(
+        title: title,
+        titleTestId: TestIds.noticeTitle,
+        content: _NoticeMessage(message),
+        // 오른쪽 여백을 줄이고 그만큼 글 안쪽에 넣어서, 스크롤 막대가 글자를 가리지 않게 한다.
+        contentPadding: const EdgeInsets.fromLTRB(24, 16, 24 - _NoticeMessage.scrollbarSpace, 24),
+        confirmLabel: '확인',
+        confirmTestId: TestIds.noticeConfirm,
+        cancelLabel: snoozeLabel,
+        cancelTestId: TestIds.noticeSnooze,
+        isDestructive: false,
+        onConfirm: () => Navigator.of(context).pop(NoticeResult.confirmed),
+        onCancel: () => Navigator.of(context).pop(NoticeResult.snoozed),
+      ),
     );
-    return (confirmed: checked != null, checked: checked ?? false);
+    return result ?? NoticeResult.dismissed;
   }
 
   /// 글자 하나를 입력받는 창. 확인을 누르면 입력한 글자(앞뒤 공백 제거), 취소하면 null.
@@ -78,7 +104,7 @@ abstract final class AppDialog {
   );
 }
 
-/// 확인 창 공통 모양 (흰 배경, 둥근 모서리, 취소/확인 버튼)
+/// 확인 창 공통 모양 (흰 배경, 둥근 모서리, 취소/확인 버튼). [cancelLabel]이 null이면 확인 버튼만 있다.
 class _AppAlertDialog extends StatelessWidget {
   const _AppAlertDialog({
     required this.title,
@@ -87,107 +113,98 @@ class _AppAlertDialog extends StatelessWidget {
     required this.cancelLabel,
     required this.isDestructive,
     required this.onConfirm,
+    this.onCancel,
+    this.contentPadding,
+    this.titleTestId,
+    this.confirmTestId = TestIds.dialogConfirm,
+    this.cancelTestId = TestIds.dialogCancel,
   });
 
   final String title;
   final Widget? content;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
   final VoidCallback? onConfirm;
 
+  /// 왼쪽 버튼을 눌렀을 때. 없으면 창만 닫는다.
+  final VoidCallback? onCancel;
+  final EdgeInsets? contentPadding;
+  final String? titleTestId;
+  final String confirmTestId;
+  final String cancelTestId;
+
   @override
   Widget build(BuildContext context) {
+    final titleText = AppText.title(title);
+    final titleTestId = this.titleTestId;
+    final cancelLabel = this.cancelLabel;
     return AlertDialog(
       backgroundColor: AppColors.surface,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-      title: AppText.title(title),
+      title: titleTestId == null ? titleText : titleText.testId(titleTestId),
       content: content,
+      contentPadding: contentPadding,
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, overlayColor: Colors.transparent),
-          child: Text(cancelLabel),
-        ).testId(TestIds.dialogCancel),
+        if (cancelLabel != null)
+          TextButton(
+            onPressed: onCancel ?? () => Navigator.of(context).pop(),
+            style: TextButton.styleFrom(foregroundColor: AppColors.textSecondary, overlayColor: Colors.transparent),
+            child: Text(cancelLabel),
+          ).testId(cancelTestId),
         FilledButton(
           onPressed: onConfirm,
           style: isDestructive ? FilledButton.styleFrom(backgroundColor: AppColors.error) : null,
           child: Text(confirmLabel),
-        ).testId(TestIds.dialogConfirm),
+        ).testId(confirmTestId),
       ],
     );
   }
 }
 
-/// 알림 창: 제목 · 내용 · (체크 박스) · 넓은 확인 버튼. 체크 상태를 창이 열려 있는 동안 기억하려고 StatefulWidget으로 만들었다.
-class _NoticeDialog extends StatefulWidget {
-  const _NoticeDialog({required this.title, required this.message, required this.checkLabel});
+/// 알림 창의 내용. 길면 화면 높이의 40%까지만 커지고, 그 안에서 스크롤된다.
+/// 스크롤 막대를 늘 보이게 하려면 컨트롤러가 필요해서 StatefulWidget으로 만들었다.
+class _NoticeMessage extends StatefulWidget {
+  const _NoticeMessage(this.message);
 
-  final String title;
   final String message;
-  final String? checkLabel;
+
+  /// 글 오른쪽에 스크롤 막대가 들어갈 자리
+  static const double scrollbarSpace = 16;
 
   @override
-  State<_NoticeDialog> createState() => _NoticeDialogState();
+  State<_NoticeMessage> createState() => _NoticeMessageState();
 }
 
-class _NoticeDialogState extends State<_NoticeDialog> {
-  bool _checked = false;
+class _NoticeMessageState extends State<_NoticeMessage> {
+  final _controller = ScrollController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final checkLabel = widget.checkLabel;
-    return AlertDialog(
-      backgroundColor: AppColors.surface,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.lg)),
-      title: AppText.title(widget.title).testId(TestIds.noticeTitle),
-      // 글이 짧아도 창 너비가 줄어들지 않게 한다. (휴대폰은 화면에 맞게, 아이패드는 400까지)
-      content: SizedBox(
-        width: 400,
-        child: SingleChildScrollView(
-          child: AppText.body(widget.message, color: AppColors.textSecondary).testId(TestIds.noticeContent),
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+      child: SizedBox(
+        // 글이 짧아도 창 너비가 줄어들지 않게 한다. (휴대폰은 화면에 맞게, 아이패드는 글 너비 400까지)
+        width: 400 + _NoticeMessage.scrollbarSpace,
+        // 막대는 스크롤할 내용이 있을 때만 나온다. 글이 더 있다는 것을 알 수 있게 사라지지 않게 둔다.
+        child: Scrollbar(
+          controller: _controller,
+          thumbVisibility: true,
+          thickness: 4,
+          child: SingleChildScrollView(
+            controller: _controller,
+            padding: const EdgeInsets.only(right: _NoticeMessage.scrollbarSpace),
+            child: AppText.body(widget.message, color: AppColors.textSecondary).testId(TestIds.noticeContent),
+          ),
         ),
       ),
-      actions: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 글자를 눌러도 체크된다.
-            if (checkLabel != null)
-              MergeSemantics(
-                child: InkWell(
-                  onTap: () => setState(() => _checked = !_checked),
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                  child: Row(
-                    children: [
-                      // 체크 박스 둘레의 기본 여백을 없애 제목 · 내용과 왼쪽 줄을 맞춘다. (누르는 자리는 줄 전체)
-                      SizedBox.square(
-                        dimension: 20,
-                        child: Checkbox(
-                          value: _checked,
-                          onChanged: (value) => setState(() => _checked = value ?? false),
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          activeColor: AppColors.primary,
-                          checkColor: Colors.white,
-                          side: BorderSide(color: AppColors.textHint, width: 1.6),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.sm),
-                      Expanded(child: AppText.body(checkLabel)),
-                    ],
-                  ).paddingSymmetric(vertical: 13),
-                ),
-              ).testId(TestIds.noticeSnooze).paddingOnly(bottom: AppSpacing.sm),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(_checked),
-              child: const Text('확인'),
-            ).testId(TestIds.noticeConfirm),
-          ],
-        ),
-      ],
     );
   }
 }

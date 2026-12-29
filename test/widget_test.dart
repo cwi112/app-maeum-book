@@ -1216,13 +1216,26 @@ void main() {
     );
     await pumpApp(tester);
     expect(tester.takeException(), isNull);
+    // 내용은 화면 높이의 40%까지만 커지고, 그 안에서 끝까지 스크롤된다
+    final scroll = find.ancestor(
+      of: find.bySemanticsIdentifier(TestIds.noticeContent),
+      matching: find.byType(SingleChildScrollView),
+    );
+    final screenHeight = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(tester.getSize(scroll).height, closeTo(screenHeight * 0.4, 1));
+    await tester.drag(scroll, const Offset(0, -5000));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.bySemanticsIdentifier(TestIds.noticeContent)).dy,
+      closeTo(tester.getBottomLeft(scroll).dy, 1),
+    );
     await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
     expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['1']);
 
     await closeApp(tester);
   });
 
-  testWidgets('공지: 3일 동안 보지 않기를 켠 공지는 체크하고 확인하면 3일 동안만 숨긴다', (tester) async {
+  testWidgets('공지: 3일 동안 보지 않기를 누르면 바로 닫히고 3일 동안만 숨긴다', (tester) async {
     noticeRepository.notice = AppNotice(
       id: 9,
       title: '이벤트 안내',
@@ -1231,9 +1244,8 @@ void main() {
       canSnooze: true,
     );
     await pumpApp(tester);
-    await tapAndSettle(tester, find.text('3일 동안 보지 않기')); // 글자를 눌러도 체크된다
     final before = DateTime.now();
-    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeSnooze));
     expect(find.text('이벤트 안내'), findsNothing);
     expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), isNull); // 영영 숨기지는 않는다
     final until = prefs.getInt(NoticeViewModel.snoozedUntilKey(9))!;
@@ -1253,7 +1265,7 @@ void main() {
     await closeApp(tester);
   });
 
-  testWidgets('공지: 3일 동안 보지 않기를 체크하지 않고 확인하면 아무것도 기억하지 않는다 (다시 켜면 뜸)', (tester) async {
+  testWidgets('공지: 3일 동안 보지 않기가 있는 공지에서 확인을 누르면 아무것도 기억하지 않는다 (다시 켜면 뜸)', (tester) async {
     noticeRepository.notice = AppNotice(
       id: 9,
       title: '이벤트 안내',

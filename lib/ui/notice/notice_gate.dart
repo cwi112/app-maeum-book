@@ -62,10 +62,10 @@ class _NoticeGateState extends ConsumerState<NoticeGate> {
       context,
       title: notice.title,
       message: notice.content,
-      checkLabel: notice.canSnooze ? '3일 동안 보지 않기' : null,
+      snoozeLabel: notice.canSnooze ? '3일 동안 보지 않기' : null,
     );
     _isShowing = false;
-    await viewModel.close(notice, confirmed: result.confirmed, snooze: result.checked);
+    await viewModel.close(notice, result);
   }
 
   @override

@@ -112,7 +112,6 @@ class AppTheme {
         ).copyWith(overlayColor: _noPressColor),
       ),
       iconButtonTheme: IconButtonThemeData(style: ButtonStyle(overlayColor: _noPressColor)),
-      checkboxTheme: CheckboxThemeData(overlayColor: _noPressColor),
       datePickerTheme: DatePickerThemeData(dayOverlayColor: _noPressColor, yearOverlayColor: _noPressColor),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: p.primary,
@@ -174,6 +173,11 @@ class AppTheme {
         shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary),
+      // 스크롤 막대 색. 정하지 않으면 안드로이드가 아래 highlightColor(투명)로 색을 만들어 새까만 막대가 된다.
+      scrollbarTheme: ScrollbarThemeData(
+        thumbColor: WidgetStatePropertyAll(p.textHint),
+        radius: const Radius.circular(2),
+      ),
       // 눌렀을 때 물결 · 눌림 색을 보이지 않는다. 앱 전체 InkWell · ListTile · 칩에 공통으로 적용된다.
       // (버튼 · 하단 탭은 이 값을 쓰지 않아서 위에서 _noPressColor로 따로 끈다)
       splashFactory: NoSplash.splashFactory,

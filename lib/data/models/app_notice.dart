@@ -24,6 +24,6 @@ class AppNotice {
   /// 시작일. 공지사항 목록에 날짜로 보인다.
   final DateTime startDate;
 
-  /// 공지 창에 "3일 동안 보지 않기" 체크 박스를 보일지 (서버 칸 `snooze_3days`, 기본 false)
+  /// 공지 창에 "3일 동안 보지 않기" 버튼을 보일지 (서버 칸 `snooze_3days`, 기본 false)
   final bool canSnooze;
 }
