@@ -31,33 +31,36 @@ void main() {
     request: request,
   );
 
-  test('가장 최근 공지 하나를 읽는다', () async {
+  test('창으로 띄울 공지들을 나중에 등록한 것부터 읽는다', () async {
     final repository = repositoryWith(
       (r) => json(r, [
         {'id': 3, 'title': '점검 안내', 'content': '새벽 2시에\n점검해요', 'start_date': '2027-01-04', 'snooze_3days': true},
+        {'id': 2, 'title': '새해 인사', 'content': '내용', 'start_date': '2027-01-01', 'snooze_3days': false},
       ]),
     );
-    final notice = await repository.fetchPopup();
-    expect(notice?.id, 3);
-    expect(notice?.title, '점검 안내');
-    expect(notice?.content, '새벽 2시에\n점검해요');
-    expect(notice?.startDate, DateTime(2027, 1, 4));
-    expect(notice?.canSnooze, isTrue);
+    final notices = await repository.fetchPopups();
+    expect(notices.map((n) => n.id), [3, 2]);
+    final notice = notices.first;
+    expect(notice.id, 3);
+    expect(notice.title, '점검 안내');
+    expect(notice.content, '새벽 2시에\n점검해요');
+    expect(notice.startDate, DateTime(2027, 1, 4));
+    expect(notice.canSnooze, isTrue);
     expect(requests.single.method, 'GET');
     // 기간이 끝난 공지는 창으로 띄우지 않는다
     expect(requests.single.url.queryParameters['or'], contains('end_date.gte.'));
     expect(requests.single.url.path, endsWith('/notices'));
     expect(requests.single.url.queryParameters['order'], startsWith('id.desc'));
-    expect(requests.single.url.queryParameters['limit'], '1');
+    expect(requests.single.url.queryParameters['limit'], '${NoticeRepository.listLimit}');
   });
 
-  test('공지가 없으면 null', () async {
-    expect(await repositoryWith((r) => json(r, <Object>[])).fetchPopup(), isNull);
+  test('공지가 없으면 빈 목록', () async {
+    expect(await repositoryWith((r) => json(r, <Object>[])).fetchPopups(), isEmpty);
   });
 
-  test('표가 없거나 서버 오류 · 인터넷 끊김이면 예외 없이 null', () async {
-    expect(await repositoryWith((r) => json(r, {'message': 'not found'}, 404)).fetchPopup(), isNull);
-    expect(await repositoryWith((_) => throw http.ClientException('offline')).fetchPopup(), isNull);
+  test('표가 없거나 서버 오류 · 인터넷 끊김이면 예외 없이 빈 목록', () async {
+    expect(await repositoryWith((r) => json(r, {'message': 'not found'}, 404)).fetchPopups(), isEmpty);
+    expect(await repositoryWith((_) => throw http.ClientException('offline')).fetchPopups(), isEmpty);
   });
 
   test('fetchAll: 기간 조건 없이 최신순으로 읽고, 실패하면 예외', () async {
@@ -78,7 +81,7 @@ void main() {
     for (final isTestApp in [false, true]) {
       final expected = isTestApp ? null : 'eq.false';
       final repository = repositoryWith((r) => json(r, <Object>[]), isTestApp: isTestApp);
-      await repository.fetchPopup();
+      await repository.fetchPopups();
       await repository.fetchAll();
       expect(requests.map((r) => r.url.queryParameters['is_test']), [expected, expected]);
     }

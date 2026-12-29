@@ -1281,6 +1281,47 @@ void main() {
     await closeApp(tester);
   });
 
+  AppNotice popup(int id, {bool canSnooze = false}) =>
+      AppNotice(id: id, title: '공지 $id', content: '내용 $id', startDate: DateTime(2027, 1, 4), canSnooze: canSnooze);
+
+  testWidgets('공지: 여러 개면 하나씩 차례로 뜨고, 버튼은 그 공지에만 적용된다', (tester) async {
+    noticeRepository.popups = [popup(5, canSnooze: true), popup(4), popup(3)];
+    await pumpApp(tester);
+    expect(find.text('공지 5'), findsOneWidget);
+    expect(find.text('공지 4'), findsNothing); // 겹쳐서 뜨지 않는다
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeSnooze));
+    expect(find.text('공지 5'), findsNothing);
+    expect(find.text('공지 4'), findsOneWidget);
+    expect(find.text('3일 동안 보지 않기'), findsNothing);
+
+    await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    expect(find.text('공지 3'), findsOneWidget);
+    // 안드로이드 뒤로 가기로 닫으면 기억하지 않는다
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+    expect(find.byType(AlertDialog), findsNothing);
+
+    expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['4']);
+    expect(prefs.getInt(NoticeViewModel.snoozedUntilKey(5)), isNotNull);
+    expect(prefs.getInt(NoticeViewModel.snoozedUntilKey(4)), isNull);
+
+    await closeApp(tester);
+  });
+
+  testWidgets('공지: 숨긴 공지는 건너뛰고, 한 번에 3개까지만 뜬다', (tester) async {
+    noticeRepository.popups = [for (var id = 6; id >= 1; id--) popup(id)];
+    await pumpApp(tester, confirmedNotices: ['6']);
+    for (final id in [5, 4, 3]) {
+      expect(find.text('공지 $id'), findsOneWidget);
+      await tapAndSettle(tester, find.bySemanticsIdentifier(TestIds.noticeConfirm));
+    }
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(prefs.getStringList(NoticeViewModel.confirmedIdsKey), ['6', '5', '4', '3']);
+
+    await closeApp(tester);
+  });
+
   testWidgets('공지: 기본 공지에는 3일 동안 보지 않기가 없다', (tester) async {
     noticeRepository.notice = AppNotice(id: 1, title: '점검 안내', content: '내용', startDate: DateTime(2027, 1, 4));
     await pumpApp(tester);
